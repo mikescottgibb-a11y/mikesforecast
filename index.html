@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mike's Forecast: PNW and La Ventana wind</title>
+<meta name="claude:search" content="A windsports wind forecast dashboard for the Washington and Oregon coast, the Columbia River and La Ventana in Baja California Sur. It compares several weather models for each spot, shows pressure gradients, atmospheric stability, tides and currents, and flags days when the forecast may bust high or low. Similar to a kiteboarding or windsurfing forecast site.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b2c4d">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mike's Forecast">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=Pacifico&display=swap">
+<style>
+:root{--bg:#103a63;--bg2:#164a7a;--line:#2b5f8f;--ink:#f3f8fc;--mute:#9fbad1;--sky:#8fd3ff;--hot:#ff5c8a;--up:#5fe0a8;--warn:#ffd166;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="600"%3E%3Cpath fill="none" stroke="%23c9d3dc" stroke-opacity=".1" d="M610,166 608,175 609,185 610,187M45,119 40,121 34,125 29,130 25,135 20,143 16,150 14,155 10,165 9,170 8,180 10,187 15,191 25,191 30,190 38,185 44,180 48,175 52,170 55,163 58,155 60,146 61,140 60,132 58,125 53,120 45,119M610,142 606,150 604,155 600,164 598,170 595,177 593,185 590,195 591,205 596,210 605,211 610,210M235,13 230,16 226,25 228,35 233,40 240,41 245,37 248,30 248,20 245,14 235,13M45,103 40,106 34,110 29,115 24,120 20,126 15,133 11,140 9,145 5,152 1,160 -1,165 -4,175 -6,180 -9,190 -10,200 -5,210 0,211 10,210 15,209 25,206 30,204 36,200 43,195 49,190 53,185 57,180 60,174 64,165 66,160 69,150 70,143 71,135 71,125 70,117 67,110 63,105 55,102 45,103M385,402 385,405 385,402M230,-15 222,-10 215,-5 210,-1 205,4 201,10 198,15 196,25 198,35 201,40 205,47 210,53 215,59 220,64 225,69 230,73 235,76 245,79 255,75 259,70 262,65 265,57 267,50 270,40 270,35 272,25 272,15 273,5 272,-5 270,-13 269,-15M610,127 606,135 603,140 600,145 595,155 593,160 590,166 585,175 583,180 580,186 575,195 572,200 569,205 565,212 560,219 556,225 553,230 550,235 547,245 551,250 557,250 565,247 570,244 577,240 585,235 590,233 596,230 605,226 610,224M-15,235 -10,233 -4,230 5,226 10,224 19,220 25,217 30,215 38,210 45,205 50,201 55,196 60,190 63,185 66,180 70,170 72,165 75,155 76,150 78,140 80,130 80,125 80,115 80,110 78,100 75,95 70,90 60,87 50,88 45,90 38,95 32,100 27,105 22,110 18,115 15,120 10,127 6,135 3,140 0,145 -5,155 -7,160 -10,166 -15,175 -15,176M273,610 272,600 271,590 269,585 265,580 255,576 245,578 240,580 230,585 225,588 220,591 215,595 209,600 204,605 201,610M375,363 370,366 365,372 362,380 360,386 358,395 357,405 357,415 359,425 360,430 365,437 370,440 380,441 385,439 393,435 399,430 402,425 405,420 408,410 409,400 408,390 405,382 401,375 397,370 390,365 385,363 375,363M204,-15 197,-10 191,-5 186,0 181,5 178,10 175,17 174,25 175,31 179,40 183,45 187,50 192,55 197,60 202,65 207,70 212,75 216,80 221,85 226,90 232,95 240,100 245,102 255,100 260,97 265,91 269,85 271,80 275,71 277,65 280,55 281,50 283,40 284,30 285,25 286,15 287,5 288,-5 288,-15M610,115 607,120 604,125 600,132 595,140 593,145 590,150 585,159 582,165 579,170 575,177 570,184 566,190 562,195 557,200 553,205 547,210 542,215 537,220 533,225 529,230 525,236 522,245 521,255 522,265 525,270 530,276 540,279 550,277 555,275 563,270 569,265 575,260 580,256 585,252 590,248 595,245 602,240 610,235M-15,252 -10,248 -5,245 2,240 10,235 15,233 20,230 30,225 35,222 40,219 46,215 52,210 58,205 62,200 65,195 70,187 73,180 75,175 79,165 80,160 83,150 85,140 86,135 88,125 89,115 89,105 89,95 87,85 84,80 79,75 70,72 60,72 52,75 45,78 40,81 35,85 30,90 25,95 20,101 15,107 10,115 7,120 4,125 0,132 -5,140 -7,145 -10,150 -15,159M287,610 288,600 288,590 288,580 288,570 285,560 282,555 275,551 265,552 255,555 250,557 244,560 235,565 230,568 225,571 219,575 211,580 205,584 200,588 195,592 190,596 185,601 180,607 178,610M155,338 151,345 150,350 149,360 150,368 151,375 154,385 156,390 160,396 166,400 173,400 180,396 185,390 187,385 188,375 187,365 185,359 180,350 175,345 170,341 165,338 155,338M360,339 356,345 354,350 352,360 350,369 349,375 348,385 347,395 346,405 345,415 345,425 346,435 348,445 350,450 355,455 365,459 375,458 385,455 390,453 396,450 403,445 408,440 412,435 415,429 419,420 420,414 421,405 421,395 420,389 418,380 415,373 411,365 407,360 402,355 397,350 390,345 385,342 380,339 370,336 360,339M180,-15 175,-11 170,-8 165,-4 160,1 155,7 150,14 147,20 146,30 150,37 155,43 160,47 165,50 171,55 178,60 185,65 190,69 195,74 200,79 205,84 210,89 215,95 220,100 224,105 229,110 235,115 240,118 249,120 251,120 260,117 265,113 270,107 275,100 277,95 280,89 283,80 285,75 288,65 290,57 291,50 293,40 295,31 296,25 297,15 299,5 300,-4 301,-10 301,-15M610,102 605,110 602,115 599,120 595,128 591,135 588,140 585,146 580,154 577,160 573,165 570,170 565,177 560,183 555,188 550,193 545,197 540,201 535,205 529,210 523,215 518,220 514,225 510,232 507,240 505,250 505,260 507,270 510,278 514,285 519,290 525,293 530,295 540,296 545,295 555,291 560,287 565,284 570,279 575,275 580,270 586,265 591,260 597,255 604,250 610,246M-15,266 -10,261 -5,257 0,253 5,249 12,245 20,240 25,237 30,234 38,230 45,226 50,223 55,219 60,214 65,209 70,202 74,195 76,190 80,181 82,175 85,166 87,160 89,150 90,145 92,135 95,125 96,120 97,110 99,100 100,94 101,85 102,75 100,65 97,60 90,55 85,54 75,55 70,55 60,58 55,61 47,65 40,69 35,73 30,78 25,83 20,89 15,95 12,100 8,105 5,110 0,119 -4,125 -6,130 -10,137 -15,145 -15,146M298,610 299,600 300,595 301,585 302,575 303,565 304,555 304,545 303,535 300,527 295,524 285,525 280,527 272,530 265,533 260,536 253,540 245,545 240,548 235,551 229,555 221,560 215,563 210,567 204,570 196,575 190,579 185,582 180,585 173,590 167,595 161,600 156,605 152,610M440,139 435,144 431,150 430,155 429,165 430,170 435,175 444,175 450,171 454,165 456,160 456,150 454,145 450,139 440,139M340,275 336,280 333,285 331,295 331,305 332,315 334,325 335,330 337,340 338,350 339,360 339,370 338,380 338,390 337,400 336,410 336,420 335,427 334,435 334,445 334,455 335,464 337,470 342,475 350,477 360,476 365,475 375,472 381,470 390,467 395,464 403,460 410,455 415,451 420,445 423,440 426,435 429,425 430,419 431,410 431,400 431,390 430,385 428,375 425,368 421,360 418,355 414,350 410,345 405,340 400,335 395,330 390,325 385,320 380,314 375,307 371,300 369,295 365,287 361,280 357,275 350,271 340,275M140,307 135,313 133,320 131,330 132,340 133,350 134,360 135,365 137,375 139,385 140,390 143,400 145,405 150,414 155,420 160,422 170,423 178,420 185,415 190,410 194,405 197,400 200,392 202,385 203,375 202,365 200,356 197,350 195,345 190,338 185,332 180,327 175,322 170,317 165,313 160,310 150,306 140,307M510,484 505,486 499,490 493,495 490,500 487,510 487,520 490,528 495,534 500,537 510,538 517,535 523,530 527,525 530,520 534,510 535,502 535,498 533,490 528,485 520,483 510,484M149,-15 140,-10 135,-6 130,-3 125,1 120,6 115,10 110,15 103,20 96,25 90,28 85,31 76,35 70,38 65,41 57,45 50,49 45,53 40,57 35,61 30,65 25,71 20,76 15,83 10,90 7,95 4,100 0,106 -5,115 -8,120 -11,125 -15,133M610,90 607,95 604,100 600,106 595,115 592,120 589,125 585,133 581,140 578,145 575,150 570,157 565,164 560,170 555,175 550,180 545,184 540,188 535,191 529,195 520,200 515,203 510,206 504,210 499,215 495,222 493,230 492,240 491,250 492,260 493,270 495,277 498,285 500,290 505,297 510,302 515,305 525,309 530,310 540,310 545,309 554,305 560,302 565,298 570,293 575,289 580,284 585,278 590,273 595,269 600,264 605,260 610,256M-15,278 -10,273 -5,269 0,264 5,260 12,255 20,250 25,247 30,244 38,240 45,236 50,233 55,230 62,225 67,220 71,215 75,210 80,200 82,195 85,187 87,180 90,170 91,165 94,155 95,150 98,140 100,130 101,125 104,115 105,110 109,100 110,95 114,85 117,80 120,75 125,69 131,65 140,62 150,62 160,65 165,67 172,70 180,75 185,78 190,83 195,87 200,92 205,98 210,103 215,110 219,115 224,120 229,125 235,130 240,133 245,135 255,135 260,133 265,130 271,125 275,120 280,112 284,105 286,100 290,90 292,85 295,75 296,70 299,60 300,55 302,45 304,35 305,30 307,20 308,10 310,0 311,-5 312,-15M308,610 310,600 311,595 312,585 314,575 315,569 317,560 319,550 320,545 323,535 325,528 328,520 331,515 335,509 340,504 345,500 352,495 360,491 365,489 374,485 380,483 387,480 395,477 400,475 410,470 415,468 420,465 426,460 430,455 435,447 438,440 440,430 440,425 441,415 441,405 441,395 440,385 439,380 437,370 435,364 431,355 428,350 425,345 420,339 415,333 410,327 405,322 400,316 396,310 392,305 390,300 386,290 384,285 382,275 380,268 378,260 375,251 370,245 365,242 355,242 345,245 340,247 335,251 330,255 325,261 320,270 318,275 315,285 314,290 314,300 315,310 316,315 318,325 320,330 323,340 325,348 326,355 328,365 329,375 329,385 329,395 328,405 327,415 326,425 325,432 324,440 322,450 320,457 318,465 315,472 311,480 308,485 303,490 298,495 291,500 285,505 280,508 275,511 269,515 262,520 255,524 250,528 245,531 239,535 232,540 225,544 220,548 215,551 208,555 200,559 195,562 189,565 180,570 175,572 169,575 160,579 155,582 149,585 140,590 135,594 130,597 125,601 120,606 115,610M440,114 435,117 430,122 425,128 420,135 418,140 415,147 412,155 410,164 409,170 408,180 409,190 411,195 416,200 425,203 435,203 445,202 452,200 460,197 465,194 470,188 473,180 475,170 475,165 475,160 474,150 472,140 470,132 467,125 464,120 459,115 450,112 440,114M135,284 130,286 124,290 120,297 118,305 117,315 117,325 118,335 120,344 121,350 123,360 125,370 126,375 128,385 130,395 131,400 133,410 135,416 138,425 141,430 145,436 151,440 160,442 170,440 175,438 181,435 187,430 193,425 197,420 201,415 205,408 209,400 211,395 213,385 214,375 214,365 212,355 210,350 205,340 202,335 198,330 194,325 190,320 185,315 180,309 175,304 170,300 165,295 158,290 150,286 145,284 135,284M525,459 520,461 510,463 505,465 495,469 490,472 485,475 478,480 474,485 470,493 468,500 467,510 468,520 470,528 473,535 475,540 480,548 485,553 490,557 499,560 505,560 510,560 520,556 525,553 530,549 535,544 540,538 545,530 547,525 550,518 553,510 555,500 556,495 556,485 556,475 554,470 550,464 544,460 535,458 525,459M98,-15 94,-10 90,-5 85,1 80,6 75,11 70,16 65,20 60,25 54,30 48,35 42,40 36,45 31,50 26,55 22,60 18,65 14,70 10,76 5,84 1,90 -1,95 -5,101 -10,110 -12,115 -15,120M610,76 605,84 601,90 599,95 595,101 590,110 588,115 585,120 580,129 576,135 573,140 570,145 565,152 560,158 555,164 550,168 545,172 540,176 532,180 525,183 515,185 510,185 505,184 498,180 495,175 491,165 490,160 487,150 485,140 484,135 481,125 479,120 475,110 472,105 468,100 461,95 455,93 445,94 440,96 434,100 428,105 424,110 420,115 415,122 411,130 408,135 405,143 402,150 400,156 397,165 395,171 392,180 390,186 386,195 384,200 380,205 375,210 368,215 360,219 355,222 348,225 340,229 335,232 330,236 325,240 320,246 315,252 311,260 308,265 305,274 303,280 302,290 301,300 302,310 304,320 305,325 308,335 310,340 314,350 315,355 318,365 319,375 320,385 320,390 320,398 320,405 319,415 317,425 315,435 314,440 310,450 308,455 305,462 300,470 296,475 292,480 287,485 282,490 276,495 270,500 265,503 260,507 255,511 249,515 242,520 235,525 230,528 225,532 220,535 212,540 205,544 200,546 192,550 185,553 180,555 170,558 163,560 155,562 145,563 135,565 130,566 120,568 115,570 108,575 102,580 98,585 94,590 90,595 85,601 80,606 76,610M-15,292 -10,286 -5,281 0,276 5,271 10,267 15,263 20,260 28,255 35,251 40,249 48,245 55,242 60,239 67,235 73,230 77,225 81,220 85,211 87,205 90,195 91,190 94,180 95,175 97,165 100,155 101,150 104,140 105,135 108,125 110,119 114,110 116,105 120,97 125,90 130,85 135,81 140,79 150,77 160,78 167,80 175,84 180,87 185,90 190,95 195,100 200,105 205,111 210,118 215,124 220,130 224,135 229,140 235,145 240,147 250,150 260,148 266,145 272,140 277,135 281,130 285,123 289,115 291,110 295,101 297,95 300,87 302,80 305,70 306,65 309,55 310,50 312,40 314,30 315,25 317,15 319,5 320,-2 321,-10 322,-15M318,610 320,600 321,595 322,585 324,575 325,570 328,560 330,553 333,545 335,539 339,530 342,525 346,520 350,515 355,510 362,505 370,500 375,497 380,495 390,491 395,489 405,486 410,485 420,483 430,482 440,484 445,490 447,495 450,505 451,510 453,520 455,526 458,535 460,541 464,550 467,555 470,560 475,566 480,570 487,575 495,578 505,579 515,577 520,575 529,570 535,566 540,561 545,556 549,550 553,545 556,540 560,531 563,525 565,518 568,510 570,502 572,495 573,485 575,475 575,465 574,455 570,445 566,440 560,436 555,435 550,435 540,437 530,440 525,442 516,445 510,447 501,450 495,452 485,455 480,456 470,457 463,455 458,450 455,442 454,435 453,425 452,415 452,405 451,395 450,385 450,380 448,370 446,360 444,355 440,345 437,340 433,335 429,330 425,325 420,320 415,314 410,307 406,300 403,295 400,286 398,280 397,270 397,260 399,250 400,245 405,237 410,232 415,229 425,225 430,224 440,223 450,222 460,224 465,227 470,232 474,240 475,245 477,255 479,265 480,270 482,280 485,290 487,295 490,301 495,308 500,313 505,316 513,320 520,323 530,324 540,324 550,322 555,319 562,315 568,310 573,305 578,300 582,295 586,290 591,285 596,280 601,275 606,270 610,267M120,268 115,272 110,277 107,285 105,293 104,300 104,310 105,318 106,325 108,335 110,345 111,350 113,360 115,369 116,375 118,385 120,395 121,400 122,410 124,420 125,427 127,435 129,445 131,450 135,457 140,461 150,463 160,461 165,459 173,455 180,451 185,448 190,443 195,439 200,433 205,427 210,420 213,415 215,410 219,400 221,395 223,385 225,375 225,370 225,365 223,355 220,345 217,340 215,335 210,329 205,322 200,316 195,311 190,305 186,300 181,295 176,290 171,285 165,280 160,276 155,273 149,270 140,267 130,266 120,268M63,-15 60,-8 55,0 52,5 49,10 45,15 40,21 35,26 30,32 25,38 20,45 16,50 13,55 10,60 5,68 1,75 -2,80 -5,86 -10,95 -12,100 -15,106M472,-15 478,-10 485,-6 490,-4 500,-3 510,-4 515,-5 525,-9 530,-12 536,-15M610,60 607,65 604,70 600,77 596,85 593,90 590,96 585,105 583,110 580,115 575,124 571,130 568,135 565,140 560,146 555,152 550,156 545,160 537,165 530,168 520,169 511,165 506,160 503,155 500,149 497,140 495,134 492,125 490,116 488,110 485,101 482,95 479,90 475,84 470,79 460,75 455,75 450,76 440,80 435,83 430,87 425,91 420,97 415,103 411,110 408,115 405,120 400,130 398,135 395,143 392,150 390,155 386,165 383,170 380,177 375,185 371,190 367,195 361,200 355,205 350,208 345,211 338,215 330,220 325,223 320,227 315,232 310,238 306,245 303,250 300,256 296,265 295,270 292,280 290,290 289,295 289,305 289,315 290,321 292,330 295,337 299,345 301,350 305,360 306,365 309,375 310,381 311,390 311,400 310,410 310,415 308,425 305,435 303,440 300,448 296,455 293,460 289,465 285,470 280,476 275,480 270,485 263,490 257,495 250,500 245,504 240,508 235,511 229,515 222,520 215,524 210,527 204,530 195,534 190,536 180,538 170,539 160,538 151,535 145,530 142,525 140,515 142,505 145,500 150,494 155,489 160,484 165,480 171,475 178,470 184,465 190,460 195,455 200,450 204,445 208,440 212,435 215,430 220,422 223,415 226,410 229,400 231,395 234,385 235,379 236,370 236,360 235,351 233,345 230,338 225,330 221,325 217,320 212,315 208,310 203,305 199,300 194,295 190,290 185,285 180,279 175,274 170,270 164,265 156,260 150,257 145,255 135,252 126,250 120,249 110,248 100,248 93,245 93,235 94,225 95,217 96,210 97,200 99,190 100,184 102,175 104,165 105,159 107,150 110,140 112,135 115,126 117,120 120,114 125,106 130,100 135,95 140,92 146,90 155,89 163,90 170,92 175,95 183,100 188,105 193,110 198,115 201,120 205,125 210,132 215,139 220,145 224,150 230,155 235,159 240,161 250,164 260,163 267,160 274,155 279,150 283,145 286,140 290,133 294,125 296,120 300,111 302,105 305,98 308,90 310,83 313,75 315,67 317,60 319,50 321,45 323,35 325,25 326,20 328,10 330,0 331,-5 333,-15M-15,307 -10,301 -6,295 -1,290 3,285 9,280 14,275 20,271 25,267 30,264 39,260 45,258 54,255 60,253 70,251 79,250 85,249 91,250 91,260 91,270 91,280 91,290 92,300 93,310 94,320 95,325 97,335 100,345 101,350 103,360 105,367 107,375 109,385 110,393 111,400 112,410 113,420 113,430 113,440 113,450 112,460 110,469 109,475 105,485 103,490 100,495 95,502 90,509 86,515 83,520 80,527 77,535 75,540 72,550 70,560 69,565 66,575 65,580 61,590 58,595 55,601 50,608 49,610M-15,503 -13,495 -11,485 -10,480 -9,470 -8,460 -8,450 -9,440 -10,434 -13,425 -15,421M328,610 330,600 331,595 333,585 335,575 336,570 339,560 341,555 345,545 347,540 350,535 355,528 360,522 365,518 370,514 376,510 385,506 390,504 400,501 410,500 420,501 427,505 432,510 435,515 440,525 442,530 445,537 448,545 450,550 455,560 457,565 460,570 465,577 470,583 475,588 480,591 487,595 495,597 505,597 514,595 520,593 527,590 535,585 540,582 545,578 550,573 555,568 560,561 564,555 567,550 570,544 574,535 576,530 580,520 582,515 585,505 586,500 588,490 590,480 591,475 592,465 592,455 592,445 590,435 589,430 585,421 581,415 575,410 570,408 560,407 552,410 545,413 540,416 533,420 525,424 520,427 513,430 505,433 495,435 490,435 485,435 475,431 470,425 468,420 465,411 464,405 463,395 462,385 461,375 461,365 460,358 459,350 457,340 455,334 450,326 445,321 440,316 435,312 430,307 425,301 421,295 419,290 416,280 415,270 418,260 421,255 426,250 435,246 445,246 453,250 457,255 460,260 464,270 465,276 467,285 468,295 470,303 472,310 475,315 480,321 485,325 495,330 500,332 508,335 515,337 525,339 530,340 540,341 546,340 555,337 560,334 565,330 570,325 575,320 580,314 585,307 590,301 594,295 599,290 603,285 609,280 610,279M33,-15 30,-6 28,0 25,6 20,15 17,20 15,25 10,34 7,40 4,45 0,54 -3,60 -5,65 -9,75 -12,80 -15,88M452,-15 455,-10 460,-1 464,5 467,10 471,15 476,20 485,24 495,23 503,20 510,17 515,15 525,11 530,8 536,5 545,0 550,-3 555,-7 560,-11 565,-15M610,34 607,40 604,45 600,54 597,60 595,65 591,75 588,80 585,88 582,95 579,100 575,109 572,115 569,120 565,126 560,133 555,139 550,144 545,147 540,150 530,153 520,151 515,147 510,140 508,135 505,128 503,120 500,111 499,105 496,95 495,90 491,80 490,75 486,65 483,60 480,55 475,50 465,48 460,50 450,55 445,57 440,61 435,65 429,70 424,75 419,80 415,85 410,92 405,100 402,105 400,110 395,120 393,125 390,131 386,140 384,145 380,154 377,160 374,165 370,172 365,178 360,184 355,188 350,192 345,196 337,200 330,204 325,207 320,210 313,215 308,220 303,225 300,230 295,239 292,245 290,251 287,260 285,265 282,275 280,282 278,290 275,300 274,305 273,315 272,325 273,335 276,340 280,346 285,353 289,360 292,365 295,371 298,380 300,390 300,395 301,405 300,411 298,420 296,430 294,435 290,443 286,450 282,455 278,460 273,465 268,470 262,475 256,480 250,484 245,487 240,491 234,495 225,500 220,503 215,506 205,510 200,511 190,512 185,510 182,500 185,492 190,485 193,480 198,475 202,470 206,465 210,460 215,453 220,445 223,440 226,435 230,426 233,420 235,415 239,405 241,400 244,390 246,385 249,375 250,369 252,360 253,350 251,340 249,335 245,330 240,325 234,320 229,315 223,310 218,305 213,300 208,295 203,290 199,285 194,280 190,275 185,270 180,265 175,260 169,255 162,250 155,246 150,244 140,240 135,238 127,235 120,231 115,227 110,220 108,215 107,205 106,195 107,185 108,175 110,165 111,160 114,150 115,145 119,135 121,130 125,121 129,115 134,110 140,105 145,102 155,100 156,100 165,101 173,105 180,109 185,114 190,119 195,125 199,130 202,135 205,140 210,147 215,154 220,160 224,165 230,170 235,173 240,175 250,178 260,178 270,175 275,172 280,168 285,163 290,156 293,150 296,145 300,135 302,130 305,123 308,115 310,109 313,100 315,95 318,85 320,80 323,70 325,65 328,55 330,48 332,40 334,30 335,25 337,15 339,5 340,0 342,-10 343,-15M-15,330 -10,320 -7,315 -4,310 0,304 5,298 10,292 15,287 20,283 25,280 33,275 40,272 49,270 55,270 60,270 69,275 73,280 75,285 78,295 80,303 81,310 83,320 85,328 87,335 89,345 90,350 93,360 95,368 97,375 99,385 100,393 101,400 101,410 101,420 101,430 100,435 98,445 95,454 93,460 90,465 85,474 80,480 76,485 72,490 68,495 64,500 60,505 55,513 51,520 48,525 45,532 42,540 40,550 39,555 37,565 36,575 34,580 31,590 30,595 25,605 23,610M-15,558 -11,550 -8,545 -5,537 -3,530 0,521 2,515 4,505 5,500 7,490 8,480 9,470 9,460 9,450 9,440 7,430 5,420 4,415 0,405 -2,400 -5,394 -10,387 -15,380M338,610 340,600 341,595 343,585 345,577 347,570 350,561 352,555 355,550 360,541 365,535 370,530 375,526 380,522 385,520 395,517 405,516 415,519 420,523 425,528 429,535 432,540 435,547 438,555 441,560 445,570 447,575 450,581 455,590 458,595 461,600 465,607 467,610M526,610 535,606 540,603 545,600 552,595 559,590 565,585 570,580 574,575 578,570 581,565 585,558 589,550 592,545 595,537 597,530 600,521 602,515 604,505 605,500 607,490 608,480 609,470 609,460 609,450 609,440 607,430 605,420 604,415 600,405 598,400 595,394 590,387 585,380 581,375 578,370 575,360 575,360 576,350 580,340 582,335 585,330 590,320 593,315 596,310 600,304 605,298 610,292M495,354 505,355 510,356 520,359 525,361 533,365 538,370 540,380 535,390 532,395 527,400 521,405 515,409 510,411 500,414 490,413 485,409 480,401 478,395 477,385 478,375 480,365 483,360 490,355 495,354M435,-15 439,-5 440,0 442,10 442,20 440,29 437,35 434,40 430,46 425,52 420,58 415,64 410,70 407,75 404,80 400,86 395,95 393,100 390,107 386,115 384,120 380,130 378,135 375,141 370,150 367,155 364,160 360,166 355,171 350,176 344,180 335,185 330,187 320,190 315,191 305,192 298,190 299,180 300,174 302,165 305,155 307,150 310,140 311,135 315,125 316,120 320,110 321,105 325,95 327,90 330,82 332,75 335,68 338,60 340,52 342,45 345,35 346,30 348,20 350,10 351,5 353,-5 355,-14 355,-15M-15,23 -13,30 -13,40 -14,50 -15,53M610,380 605,370 603,365 600,355 599,350 600,340 600,335 603,325 605,320 610,312M350,610 352,600 354,590 355,585 358,575 360,569 364,560 367,555 370,550 375,544 380,540 390,535 395,534 403,535 410,538 415,543 420,550 423,555 425,560 430,570 432,575 435,584 437,590 440,600 441,605 442,610M555,19 565,17 575,16 583,20 586,25 587,35 586,45 585,53 583,60 581,70 579,75 576,85 574,90 570,98 567,105 564,110 560,116 555,123 550,128 545,132 539,135 530,136 525,133 520,128 516,120 514,115 511,105 510,100 508,90 507,80 507,70 508,60 510,53 514,45 519,40 524,35 530,31 535,28 542,25 550,21 555,19M145,114 155,111 165,112 171,115 178,120 184,125 188,130 192,135 195,140 200,148 204,155 207,160 210,165 215,172 220,177 225,182 230,185 240,190 245,192 255,194 261,195 270,196 280,197 289,200 288,210 286,220 284,225 282,235 280,241 277,250 275,258 273,265 270,273 267,280 265,285 260,294 255,299 250,302 240,302 234,300 226,295 220,291 215,286 210,281 205,276 200,270 195,265 191,260 186,255 181,250 175,245 170,242 165,239 158,235 150,231 145,229 136,225 130,221 125,217 120,210 118,205 116,195 115,185 116,175 117,165 119,155 121,150 124,140 127,135 130,129 135,122 140,117 145,114M35,289 45,287 55,290 60,294 64,300 66,305 69,315 71,320 73,330 75,337 77,345 80,355 81,360 84,370 85,375 87,385 88,395 89,405 89,415 87,425 85,435 83,440 80,446 75,454 70,460 65,464 60,468 55,471 45,474 36,470 33,465 30,456 29,450 27,440 25,431 24,425 22,415 20,407 18,400 15,392 12,385 10,380 5,370 3,365 0,355 -1,350 -0,340 0,335 3,325 5,320 10,312 15,305 19,300 25,295 30,292 35,289M270,383 279,385 283,390 285,396 286,405 286,415 285,420 281,430 278,435 275,440 270,446 265,451 259,455 250,459 245,460 240,458 239,450 240,445 243,435 245,428 248,420 250,414 254,405 256,400 260,393 265,386 270,383M415,-15 418,-5 419,5 419,15 416,25 414,30 410,39 406,45 403,50 400,55 395,63 391,70 389,75 385,84 382,90 380,97 377,105 375,110 371,120 369,125 365,133 361,140 358,145 354,150 349,155 341,160 335,161 329,160 325,154 324,145 325,137 326,130 329,120 331,115 334,105 336,100 340,90 342,85 345,79 349,70 351,65 355,55 357,50 360,40 361,35 363,25 365,15 366,10 368,0 370,-9 372,-15M366,610 368,600 370,591 372,585 375,577 379,570 383,565 390,561 400,562 405,566 410,573 413,580 415,585 418,595 419,605 419,610M545,54 555,54 560,58 562,65 562,75 560,85 559,90 555,98 550,105 545,110 540,112 534,110 530,105 526,95 526,85 527,75 530,67 535,60 540,56 545,54M150,124 160,123 166,125 174,130 180,135 184,140 187,145 190,150 195,159 198,165 200,170 205,179 209,185 212,190 217,195 224,200 230,204 235,206 243,210 250,213 255,217 260,222 263,230 263,240 262,250 260,257 257,265 254,270 250,275 240,280 230,278 225,275 218,270 213,265 209,260 205,255 200,249 195,244 190,239 185,235 178,230 170,226 165,224 155,220 150,218 144,215 137,210 132,205 129,200 125,190 124,185 124,175 125,165 126,160 129,150 131,145 135,138 140,131 145,127 150,124M35,314 45,315 50,319 53,325 55,330 58,340 60,345 62,355 65,364 66,370 69,380 70,386 71,395 71,405 70,410 66,420 61,425 55,426 50,422 46,415 44,410 40,400 39,395 35,385 34,380 30,371 28,365 25,358 23,350 21,340 23,330 25,324 30,317 35,314M150,140 160,138 166,140 172,145 177,150 180,155 184,165 186,170 189,180 190,185 191,195 190,201 185,207 175,208 165,207 158,205 150,202 145,198 140,192 136,185 135,180 135,170 135,165 138,155 140,150 145,143 150,140"/%3E%3C/svg%3E') 0 0/600px 600px;color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+h1{font-weight:700;font-size:clamp(30px,5vw,50px);line-height:1.05;margin:10px 0 8px}
+h2{font-weight:600;font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:13px}
+a{color:var(--sky)}
+button,select{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+section{padding:26px 0;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+main.wrap{background:var(--bg);padding-left:22px;padding-right:22px}
+.busy section,.busy .hero .chart,.busy .hero .legend,.busy .meta{opacity:.25;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:rgba(9,38,66,.92);padding:12px 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.brand{font-family:"Pacifico","Brush Script MT",cursive;font-weight:400;font-size:28px;line-height:1.05;margin-right:auto;display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap;color:#ffffff;transform:rotate(-3deg);padding:2px 6px 6px 0}
+.brand span:last-child{margin-left:18px}
+
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1 1 640px}
+@media(max-width:700px){.nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#install{background:var(--sky);color:#04223a;border-color:var(--sky);font-weight:700}
+.ios-tip{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#ffffff;color:#0b2238;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;display:flex;gap:12px;align-items:flex-start}
+.ios-tip button{min-height:36px;background:#0b2238;color:#fff;border:0;margin-left:auto}
+.reg{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.reg button{background:none;border:0;min-height:36px;padding:0 4px;text-align:left;font-weight:700;font-size:17px}
+.reg select{width:100%;font-weight:600;background:#0e3558}
+.reg.on{background:var(--sky);border-color:var(--sky)}
+.reg.on button{color:#04223a}
+.reg.on select{background:#ffffff;color:#04223a;border-color:#ffffff}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><span>Mike's</span><span>Forecast</span></div>
+  <nav class="nav" id="nav" aria-label="Regions and spots"></nav>
+  <button id="install" hidden>Get the app</button>
+</div></header>
+
+<style>
+.hero{padding:18px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:600}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#0a2a49;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;white-space:nowrap;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#status{font-size:14px;color:var(--warn);min-height:22px}
+</style>
+<main class="wrap" id="main">
+<div class="hero">
+  <p id="status">Loading forecasts…</p>
+  <p id="region-name" style="font-weight:700;color:var(--sky);margin:0">&nbsp;</p>
+  <h1 id="headline">Reading the wind…</h1>
+  <div class="meta mute" id="meta"></div>
+  <div class="week" id="today">
+    <h2>Today At A Glance</h2>
+    <p id="today-text"></p>
+  </div>
+  <div class="week" id="week">
+    <h2>Week At A Glance</h2>
+    <p id="week-text"></p>
+  </div>
+  <div id="outlook" style="margin:18px 0 26px">
+    <h2>Session Outlook</h2>
+    <p class="mute">Average wind across the session window each day, the range between models, and what could make the forecast miss.</p>
+    <div class="days" id="days"></div>
+  </div>
+  <div class="legend" id="wind-legend"></div>
+  <div class="chart" id="wind-chart" style="height:320px"></div>
+  <div class="legend" id="wind-tidekey"></div>
+  <p class="small mute">White numbers show the wind every 3 hours during each session window (shaded), and pink numbers show that day's top gust. Dotted lines mark 12, 18 and 25 kn. Each weather model is shown separately under Wind by model, further down.</p>
+  <div id="wave-wrap" hidden>
+    <h2 style="margin-top:18px">Waves</h2>
+    <p class="mute small" id="wave-note"></p>
+    <div class="legend" id="wave-legend"></div>
+    <div class="chart" id="wave-chart" style="height:220px"></div>
+    <div class="legend" id="wave-tidekey"></div>
+    <div class="days" id="wave-days" style="margin:12px 0 0"></div>
+  </div>
+<section id="month-hist" style="margin-top:22px">
+  <h2 id="mh-title">This month in past years</h2>
+  <p class="mute small" id="mh-note"></p>
+  <div class="legend" id="mh-legend"></div>
+  <div class="chart" id="mh-chart" style="height:250px"></div>
+</section>
+</div>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.day{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:hidden}
+.week{margin:18px 0 0;padding:14px 18px;background:var(--bg2);border:1px solid var(--line);border-left:6px solid var(--sky);border-radius:12px}
+.week p{margin:0;font-size:17px}
+.week b{font-weight:700}
+#days,#wave-days{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+#days .day,#wave-days .day{scroll-snap-align:start}
+.band{margin:-12px -14px 10px;padding:0 14px;height:38px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.band svg{width:24px;height:24px}
+.day b{font-size:34px;font-weight:300;line-height:1}
+.day .rng{font-size:13px;color:var(--mute)}
+.flag{display:block;font-size:13px;line-height:1.35;margin-top:6px;padding-left:10px;border-left:3px solid var(--mute)}
+.flag.up{border-color:var(--up)}.flag.down{border-color:var(--hot)}.flag.warn{border-color:var(--warn)}
+.flag span{color:var(--mute)}
+</style>
+<style>
+.fos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:10px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.fday{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.fday svg{width:64px;height:64px;display:block;margin:2px auto}
+.fday b{display:block;font-size:18px}
+.season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:70px;max-width:520px}
+.season div{background:#2b6a9e;border-radius:3px 3px 0 0;position:relative}
+.season div.now{background:var(--sky)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:520px;font-size:12px;color:var(--mute);text-align:center}
+.sp{display:grid;grid-template-columns:130px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px;max-width:620px;margin:4px 0}
+.sp .track{height:12px}
+</style>
+<section id="sea-friends" hidden>
+  <h2>Friends of the Sea</h2>
+  <p class="mute" id="fos-note">Daily chance of spotting a whale, from where and when people have reported them, adjusted for sea state.</p>
+  <div class="fos" id="fos-days"></div>
+  <div class="two" style="margin-top:22px">
+    <div><h2 style="font-size:17px">Sightings by month, all species</h2><div class="season" id="fos-season"></div><div class="months"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div></div>
+    <div><h2 style="font-size:17px" id="fos-sp-title">Who's around this month</h2><div id="fos-species"></div></div>
+  </div>
+  <p class="small mute" id="fos-src" style="margin-top:14px"></p>
+</section>
+
+
+<section id="how">
+  <h2>How we get here</h2>
+  <p>No single weather model gets the wind right every day, so this page blends four of them: ECMWF (Europe), GFS with HRRR (US), ICON (Germany) and GEM (Canada). Each one simulates the atmosphere a little differently. Averaging them cancels out much of any one model's error, and the main wind line and the session ratings use that average. For US spots, Wind by model also shows NOAA's National Blend of Models (NBM), a statistical blend of many models corrected against real observations. It's kept as its own line rather than averaged in, because it already contains some of the same models. When the lines agree, trust the forecast more. When they spread apart, as in the chart below, the day is less certain and gets a "Models disagree" flag.</p>
+  <p class="mute">On top of the blend, the page checks what drives each spot: the pressure differences that push wind through the Gorge or down the Sea of Cortez, how freely air mixes from aloft down to the water, cloud that can shut off thermal wind, and air versus water temperature. Those checks produce the flags on each day. Waves come from ocean models plus a wind-swell estimate, tides from NOAA, and whale outlooks from public sighting records.</p>
+</section>
+
+<section id="models" style="border-top:0;padding-top:4px">
+  <h2>Wind by model</h2>
+  <p class="mute small">Each weather model's wind forecast at 10 m, in knots. When the lines spread apart, the forecast is less certain.</p>
+  <div class="legend" id="model-legend"></div>
+  <div class="chart" id="model-chart" style="height:260px"></div>
+</section>
+
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+</style>
+<section id="drivers">
+  <div class="two">
+    <div>
+      <h2>Pressure gradients</h2>
+      <p class="mute small" id="grad-note"></p>
+      <div class="legend" id="grad-legend"></div>
+      <div class="chart" id="grad-chart" style="height:240px"></div>
+    </div>
+    <div>
+      <h2>Stability and mixing</h2>
+      <p class="mute small">Averages over each session window. A big temperature drop from the surface to 850 hPa (about 1.5 km up) means air mixes freely and wind aloft can reach the water. A small drop means a stable lid.</p>
+      <div class="scroll"><table id="stab"></table></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="swell-wrap" hidden>
+  <h2>Swell detail</h2>
+  <p class="mute small" id="swell-note"></p>
+  <div class="legend" id="swell-legend"></div>
+  <div class="chart" id="swell-chart" style="height:220px"></div>
+</section>
+
+<section id="water">
+  <h2>Tide and current</h2>
+  <p class="mute small" id="water-note"></p>
+  <div class="two">
+    <div><div class="legend" id="tide-legend"></div><div class="chart" id="tide-chart" style="height:200px"></div></div>
+    <div class="scroll"><table id="hilo"></table></div>
+  </div>
+</section>
+
+<style>
+.cell{display:inline-block;min-width:44px;padding:4px 6px;border-radius:6px;text-align:center;font-weight:600}
+#overview tbody tr{cursor:pointer}
+#overview tbody tr:hover td{background:#1d5689}
+</style>
+<section id="region">
+  <h2 id="ov-title">Region at a glance</h2>
+  <p class="mute small">Session-window consensus in knots. A ▲ or ▼ marks a day with signals that the forecast could run low or high. Tap a row to open that spot.</p>
+  <div class="scroll"><table id="overview"></table></div>
+</section>
+
+<style>
+.bars{display:grid;gap:6px;max-width:760px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:18px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.bar.now span:first-child{color:var(--sky);font-weight:700}
+</style>
+<section id="history">
+  <h2>Five-year history at this spot</h2>
+  <p class="mute small">Share of days each month whose session-window wind reached 12 kn (light bar) and 18 kn (bright bar), from ERA5 reanalysis. ERA5 is a roughly 30 km grid and smooths out local thermal winds and gap acceleration, so use it for seasonal patterns, not exact speeds.</p>
+  <button id="load-hist">Load history</button>
+  <div class="bars" id="hist" style="margin-top:14px"></div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;font-size:15px}
+.rules p{margin:0}
+</style>
+<section id="method">
+  <h2>How the flags work</h2>
+  <p class="mute">These are v1 rules of thumb from forecasting practice. They aren't calibrated yet. The next step is to log each day's forecast against measured wind and fit them.</p>
+  <div class="rules">
+    <p><b style="color:var(--up)">Mixing boost.</b> Surface-to-850 hPa drop of 11 °C or more, with 850 hPa wind at least 25% stronger than the surface forecast. Momentum aloft can reach the water.</p>
+    <p><b style="color:var(--hot)">Stable lid.</b> A drop of 5 °C or less, or a boundary layer under 250 m. Wind aloft stays decoupled and the surface often underperforms.</p>
+    <p><b style="color:var(--hot)">Warm air over cold water.</b> Air 3 °C or more above the sea surface. The marine layer stabilizes and wind near the water drops.</p>
+    <p><b style="color:var(--up)">Cold air over warm water.</b> Sea surface 2 °C or more above the air. The layer is unstable, so expect gustier wind that mixes down.</p>
+    <p><b style="color:var(--hot)">Cloud-capped heating.</b> Low cloud of 60% or more in the window. Thermal and sea-breeze wind (Gorge westerlies, La Ventana valleys) depends on sun.</p>
+    <p><b style="color:var(--warn)">Models disagree.</b> Model window means more than 6 kn apart. Squalls: CAPE of 500 J/kg or more. Wind against current: current of 0.8 kn or more opposing 12 kn or more of wind, which builds steep chop.</p>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+<footer>
+  <p>Forecasts, archived past forecasts, reanalysis, swell, sea temperature, modelled sea level and currents: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0). Models: ECMWF IFS 0.25°, NOAA GFS with HRRR blended over the US, DWD ICON and Environment Canada GEM. Marine-life sightings: GBIF.org. US tide predictions: <a href="https://tidesandcurrents.noaa.gov/">NOAA CO-OPS</a>. Spot coordinates are approximate and can be edited in the page's SPOTS list.</p>
+  <p id="links"></p>
+</footer>
+</main>
+
+<script>
+{
+const MODELS=[["ecmwf_ifs025","ECMWF","#8fd3ff"],["gfs_seamless","GFS/HRRR","#ffd166"],["icon_seamless","ICON","#7ee0b5"],["gem_seamless","GEM","#c3a6ff"]];
+// NOAA National Blend of Models: US only, shown on its own and kept out of the average (it is already a blend).
+const NBM=["ncep_nbm_conus","NOAA blend (NBM)","#ff9a3c"];
+const VARS=["wind_speed_10m","wind_direction_10m","wind_gusts_10m","temperature_2m","temperature_850hPa","wind_speed_850hPa","boundary_layer_height","cloud_cover_low","cape"];
+
+// Edit spots here. tide = NOAA CO-OPS station id (US only). sea = open water (sea temp, currents, tide).
+const REGIONS={
+ wa:{name:"Washington coast",win:[11,19],spots:[
+  // North to south
+  {name:"La Push",lat:47.905,lon:-124.640,sea:true,tide:"9442396",tideName:"La Push"},
+  {name:"Ocean Shores",lat:46.970,lon:-124.170,sea:true,tide:"9441102",tideName:"Westport"},
+  {name:"Tokeland",lat:46.708,lon:-123.980,sea:true,tide:"9440910",tideName:"Toke Point"},
+  {name:"Long Beach",lat:46.350,lon:-124.070,sea:true,tide:"9440910",tideName:"Toke Point"}],
+  grads:[["Quillayute − North Bend","UIL","OTH","+ means northerly push down the coast"],["Hoquiam − Seattle","HQM","SEA","+ means onshore westerly push"]]},
+ or:{name:"Oregon coast",win:[11,19],spots:[
+  // North to south
+  {name:"Fort Stevens",lat:46.180,lon:-123.985,sea:true,tide:"9439040",tideName:"Astoria"},
+  {name:"Manzanita",lat:45.718,lon:-123.940,sea:true,tide:"9437540",tideName:"Garibaldi"},
+  {name:"Rockaway",lat:45.613,lon:-123.945,sea:true,tide:"9437540",tideName:"Garibaldi"},
+  {name:"Sand Lake",lat:45.285,lon:-123.960,sea:true,tide:"9437540",tideName:"Garibaldi"},
+  {name:"Florence South Jetty",lat:43.960,lon:-124.130,sea:true,tide:"9432780",tideName:"Charleston (Coos Bay)"},
+  {name:"Pistol River",lat:42.275,lon:-124.405,sea:true,tide:"9431647",tideName:"Port Orford"}],
+  grads:[["Quillayute − North Bend","UIL","OTH","+ means northerly push down the coast"],["North Bend − Crescent City","OTH","CEC","+ means northerly along the south coast"],["Newport − Eugene","ONP","EUG","+ means cool coast vs hot valley, onshore sea breeze"]]},
+ cr:{name:"Columbia River",def:"Hood River Event Site",win:[11,19],spots:[
+  // West to east. group = sub-category shown in the spot menu.
+  {name:"Astoria",group:"Lower Columbia",lat:46.19,lon:-123.83,sea:true,tide:"9439040",tideName:"Astoria"},
+  {name:"Jones Beach",group:"Lower Columbia",lat:46.165,lon:-123.268,sea:false},
+  {name:"Sauvie Island",group:"Lower Columbia",lat:45.860,lon:-122.790,sea:false},
+  {name:"Rooster Rock",group:"West Gorge",lat:45.546,lon:-122.236,sea:false},
+  {name:"Stevenson",group:"West Gorge",lat:45.690,lon:-121.887,sea:false},
+  {name:"Viento",group:"Hood River corridor",lat:45.698,lon:-121.668,sea:false},
+  {name:"Swell City",group:"Hood River corridor",lat:45.723,lon:-121.580,sea:false},
+  {name:"The Hatchery",group:"Hood River corridor",lat:45.727,lon:-121.545,sea:false},
+  {name:"Hood River Event Site",group:"Hood River corridor",lat:45.713,lon:-121.507,sea:false},
+  {name:"Lyle Sandbar",group:"Lyle to The Dalles",lat:45.690,lon:-121.292,sea:false},
+  {name:"Rowena",group:"Lyle to The Dalles",lat:45.675,lon:-121.272,sea:false},
+  {name:"Doug's Beach",group:"Lyle to The Dalles",lat:45.664,lon:-121.245,sea:false},
+  {name:"Maryhill Campground",group:"East Gorge",lat:45.680,lon:-120.825,sea:false},
+  {name:"The Wall",group:"East Gorge",lat:45.680,lon:-120.790,sea:false},
+  {name:"Rufus",group:"East Gorge",lat:45.694,lon:-120.740,sea:false},
+  {name:"3 Mile Canyon",group:"Columbia Basin",lat:45.795,lon:-119.950,sea:false}],
+  grads:[["Astoria − Portland","AST","PDX","+ means westerly push up the lower river"],["Portland − The Dalles","PDX","DLS","+ means westerly through the Gorge (iWindsurf's key gradient)"],["The Dalles − Pasco","DLS","PSC","+ means westerly into the Columbia Basin"]]},
+ lv:{name:"La Ventana",nbm:false,win:[10,17],swell:"wind",fetchKm:80,fetchFrom:[315,60],
+  bbox:[23.4,25.2,-110.8,-109.3],species:[["Humpback whale","Megaptera novaeangliae"],["Gray whale","Eschrichtius robustus"],["Blue whale","Balaenoptera musculus"],["Fin whale","Balaenoptera physalus"],["Sperm whale","Physeter macrocephalus"],["Orca","Orcinus orca"],["Whale shark","Rhincodon typus"]],spots:[
+  {name:"Playa Central",lat:24.050,lon:-109.990,sea:true,swellNote:"North wind swell runs along the beach here, side-shore."},
+  {name:"South Beach",lat:24.035,lon:-109.982,sea:true,swellNote:"North wind swell wraps in and lands here."},
+  {name:"La Tuna",lat:24.020,lon:-109.975,sea:true}],
+  grads:[["Four Corners − Cabo San Lucas","FCR","CSL","El Norte index: + means Great Basin high pushing north wind down the Sea of Cortez"],["Guaymas − La Paz","GYM","LAP","+ means local north-to-south gradient across the Gulf"]]}
+};
+const PTS={UIL:[47.94,-124.55],OTH:[43.42,-124.25],HQM:[46.97,-123.94],SEA:[47.45,-122.31],CEC:[41.78,-124.24],ONP:[44.58,-124.06],EUG:[44.12,-123.22],AST:[46.16,-123.88],PDX:[45.59,-122.60],DLS:[45.62,-121.17],PSC:[46.26,-119.12],FCR:[36.99,-109.05],CSL:[22.89,-109.91],GYM:[27.92,-110.90],LAP:[24.07,-110.36]};
+const PNW_SPECIES=[["Gray whale","Eschrichtius robustus"],["Humpback whale","Megaptera novaeangliae"],["Orca","Orcinus orca"],["Blue whale","Balaenoptera musculus"],["Minke whale","Balaenoptera acutorostrata"]];
+const GRAD_COLORS=["#8fd3ff","#ffd166","#7ee0b5"];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mean=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((p,c)=>p+c,0)/v.length:null};
+const r0=x=>x==null?"–":Math.round(x);
+const r1=x=>x==null?"–":(Math.round(x*10)/10).toFixed(1);
+const DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const card=d=>d==null?"":DIRS[Math.round(((d%360)+360)%360/22.5)%16];
+const wday=s=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s+"T00:00:00Z").getUTCDay()];
+const dlabel=s=>wday(s)+" "+(+s.slice(5,7))+"/"+(+s.slice(8,10));
+const hr=t=>+t.slice(11,13);
+const hlabel=h=>(h%12||12)+(h<12?" am":" pm");
+const vecDir=ds=>{let x=0,y=0,n=0;for(const d of ds){if(d==null)continue;x+=Math.sin(d*Math.PI/180);y+=Math.cos(d*Math.PI/180);n++}return n?(Math.atan2(x,y)*180/Math.PI+360)%360:null};
+// Rider rating by session-average wind (kn).
+const FACE='<svg viewBox="0 0 24 24" aria-label="Not enough wind"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor"/><line x1="8" y1="15.5" x2="16" y2="15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const RATINGS=[[10,"#8796a5","#13212e",FACE],[13,"#3d8fe6","#ffffff","Foil"],[20,"#25b8a6","#04231f","Getting There"],[25,"#3cc95f","#062a12","It's On"],[30,"#148a3c","#ffffff","Solid"],[Infinity,"#ffd23f","#2a2000","Firing"]];
+const rating=k=>k==null?null:RATINGS.find(r=>k<r[0]);
+const windColor=k=>k==null?"transparent":rating(k)[1];
+const inkFor=k=>k==null?"#f3f8fc":rating(k)[2];
+
+const defSpot=k=>Math.max(0,REGIONS[k].spots.findIndex(s=>s.name===REGIONS[k].def));
+const state={region:"cr",spot:defSpot("cr"),cache:{},tide:{},hist:{}};
+const OM="https://api.open-meteo.com/v1/forecast";
+const MARINE="https://marine-api.open-meteo.com/v1/marine";
+
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status+" from "+new URL(url).host);return r.json()}
+const arr=x=>Array.isArray(x)?x:[x];
+
+const MAXAGE=60*60*1000; // refetch forecasts older than an hour
+async function loadRegion(key){
+  const old=state.cache[key];if(old&&Date.now()-old.at<MAXAGE)return old;
+  try{return await fetchRegion(key)}catch(e){if(old){old.stale=true;old.retryAt=Date.now()+10*60*1000;return old}throw e}
+}
+async function fetchRegion(key){
+  const R=REGIONS[key];
+  const lat=R.spots.map(s=>s.lat).join(","),lon=R.spots.map(s=>s.lon).join(",");
+  const fu=`${OM}?latitude=${lat}&longitude=${lon}&hourly=${VARS.join(",")}&models=${MODELS.map(m=>m[0]).join(",")}${R.nbm===false?"":","+NBM[0]}&wind_speed_unit=kn&timezone=auto&forecast_days=7`;
+  const codes=[...new Set(R.grads.flatMap(g=>[g[1],g[2]]))];
+  const gu=`${OM}?latitude=${codes.map(c=>PTS[c][0]).join(",")}&longitude=${codes.map(c=>PTS[c][1]).join(",")}&hourly=pressure_msl&timezone=auto&forecast_days=7`;
+  const seas=R.spots.filter(s=>s.sea);
+  const mu=seas.length?`${MARINE}?latitude=${seas.map(s=>s.lat).join(",")}&longitude=${seas.map(s=>s.lon).join(",")}&hourly=sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction,wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,wind_wave_height,wind_wave_period&timezone=auto&forecast_days=7&cell_selection=sea`:null;
+  const [f,g,m]=await Promise.all([getJSON(fu),getJSON(gu).catch(e=>({err:e})),mu?getJSON(mu).catch(e=>({err:e})):null]);
+  const spots=arr(f).map(r=>parseForecast(r));
+  let grads=null;
+  if(g&&!g.err){const pr={};arr(g).forEach((r,i)=>pr[codes[i]]=r.hourly.pressure_msl);
+    grads=R.grads.map(([name,a,b,note])=>({name,note,v:pr[a].map((x,i)=>x==null||pr[b][i]==null?null:x-pr[b][i])}));
+    grads.time=arr(g)[0].hourly.time}
+  if(m&&!m.err)arr(m).forEach((r,i)=>{const s=spots[R.spots.indexOf(seas[i])];s.marine=r.hourly});
+  const out={spots,grads,marineErr:m&&m.err,gradErr:g&&g.err};
+  out.spots.forEach((s,i)=>s.days=summarize(s,R,R.spots[i]));
+  out.at=Date.now();state.cache[key]=out;return out;
+}
+
+function parseForecast(r){
+  const h=r.hourly,n=h.time.length,mods={};
+  for(const [id] of [...MODELS,NBM]){const o={};let any=false;
+    for(const v of VARS){const a=h[`${v}_${id}`]??(MODELS.length===1?h[v]:null);o[v]=a||new Array(n).fill(null);if(a&&a.some(x=>x!=null))any=true}
+    if(any)mods[id]=o}
+  const ids=Object.keys(mods).filter(id=>id!==NBM[0]),pick=(v,i)=>ids.map(m=>mods[m][v][i]);
+  const S={off:r.utc_offset_seconds||0,time:h.time,mods,ids,nbm:mods[NBM[0]]?.wind_speed_10m||null,cons:[],gust:[],dir:[],spread:[],t2:[],t850:[],w850:[],blh:[],lowc:[],cape:[]};
+  for(let i=0;i<n;i++){
+    const ws=pick("wind_speed_10m",i).filter(x=>x!=null);
+    S.cons.push(ws.length?mean(ws):null);S.spread.push(ws.length>1?Math.max(...ws)-Math.min(...ws):null);
+    S.gust.push(mean(pick("wind_gusts_10m",i)));S.dir.push(vecDir(pick("wind_direction_10m",i)));
+    S.t2.push(mean(pick("temperature_2m",i)));S.t850.push(mean(pick("temperature_850hPa",i)));
+    S.w850.push(mean(pick("wind_speed_850hPa",i)));S.lowc.push(mean(pick("cloud_cover_low",i)));
+    const b=pick("boundary_layer_height",i).filter(x=>x!=null);S.blh.push(b.length?b[0]:null);
+    const c=pick("cape",i).filter(x=>x!=null);S.cape.push(c.length?Math.max(...c):null)}
+  return S;
+}
+
+function summarize(S,R,spot){
+  S.waves=waveSeries(S,spot,R);const days={};
+  S.time.forEach((t,i)=>{const d=t.slice(0,10),h=hr(t);if(h<R.win[0]||h>=R.win[1])return;(days[d]=days[d]||[]).push(i)});
+  return Object.entries(days).map(([d,ix])=>{
+    const take=a=>ix.map(i=>a[i]);
+    const modelMeans=S.ids.map(m=>mean(ix.map(i=>S.mods[m].wind_speed_10m[i]))).filter(x=>x!=null);
+    const D={date:d,ix,cons:mean(take(S.cons)),peak:Math.max(...take(S.cons).filter(x=>x!=null),0),gust:mean(take(S.gust)),dir:vecDir(take(S.dir)),
+      lo:modelMeans.length?Math.min(...modelMeans):null,hi:modelMeans.length?Math.max(...modelMeans):null,
+      lapse:mean(ix.map(i=>S.t2[i]!=null&&S.t850[i]!=null?S.t2[i]-S.t850[i]:null)),w850:mean(take(S.w850)),blh:mean(take(S.blh)),
+      lowc:mean(take(S.lowc)),cape:Math.max(...take(S.cape).filter(x=>x!=null),0),t2:mean(take(S.t2))};
+    if(S.marine){const mi=ix.map(i=>S.marine.time.indexOf(S.time[i])).filter(j=>j>=0);
+      D.sst=mean(mi.map(j=>S.marine.sea_surface_temperature?.[j]));D.airSea=D.sst!=null&&D.t2!=null?D.t2-D.sst:null;
+      let opp=0,cur=[];mi.forEach((j,k)=>{const v=S.marine.ocean_current_velocity?.[j],cd=S.marine.ocean_current_direction?.[j],i=ix[k];
+        if(v==null)return;const kn=v/1.852;cur.push(kn);if(cd==null||S.dir[i]==null||S.cons[i]==null)return;
+        const toward=(S.dir[i]+180)%360,diff=Math.abs(((toward-cd)+540)%360-180);if(diff>120&&kn>=0.8&&S.cons[i]>=12)opp++});
+      D.curMax=cur.length?Math.max(...cur):null;D.opp=opp;
+      const mv=k=>mean(mi.map(j=>S.marine[k]?.[j]));D.swell=mv("swell_wave_height");D.swellP=mv("swell_wave_period");D.swellDir=vecDir(mi.map(j=>S.marine.swell_wave_direction?.[j]));
+      D.sec=mv("secondary_swell_wave_height");D.secP=mv("secondary_swell_wave_period");D.chop=mv("wind_wave_height");D.surf=surf(D.swell,D.swellP)}
+    if(R.swell==="wind"){const est=ix.map(i=>fetchSwell(S.cons[i],S.dir[i],R)).filter(Boolean);D.ws=est.length?mean(est.map(e=>e[0])):0;D.wsP=est.length?mean(est.map(e=>e[1])):null;D.wsHrs=est.length}
+    if(S.waves){const w=ix.map(i=>S.waves[i]).filter(Boolean);D.wave=w.length?mean(w.map(x=>x.h)):null;D.waveP=mean(w.map(x=>x.p))}
+    D.flags=flags(D,spot);return D});
+}
+
+function flags(D,spot){
+  const f=[],windy=D.cons!=null&&D.cons>=8;
+  if(D.lapse!=null&&D.lapse>=11&&D.w850!=null&&windy&&D.w850>=D.cons*1.25)f.push(["up","Mixing boost",`850 hPa wind ${r0(D.w850)} kn over a steep lapse rate`]);
+  if(D.lapse!=null&&D.lapse<=5&&windy)f.push(["down","Stable lid",`only ${r1(D.lapse)} °C drop to 850 hPa`]);
+  else if(D.blh!=null&&D.blh<250&&windy)f.push(["down","Shallow mixing",`boundary layer about ${r0(D.blh)} m`]);
+  if(D.airSea!=null&&D.airSea>=3&&windy)f.push(["down","Warm air over cold water",`air ${r1(D.airSea)} °C above sea`]);
+  if(D.airSea!=null&&D.airSea<=-2&&windy)f.push(["up","Cold air over warm water",`sea ${r1(-D.airSea)} °C above air`]);
+  if(D.lowc!=null&&D.lowc>=60)f.push(["down","Cloud-capped heating",`${r0(D.lowc)}% low cloud`]);
+  if(D.hi!=null&&D.lo!=null&&D.hi-D.lo>6)f.push(["warn","Models disagree",`${r0(D.lo)}–${r0(D.hi)} kn`]);
+  if(D.cape>=500)f.push(["warn","Squall risk",`CAPE ${r0(D.cape)} J/kg`]);
+  if(D.opp)f.push(["warn","Wind against current",`${D.opp} h of opposing flow, steep chop`]);
+  return f;
+}
+
+
+const ft=m=>m==null?null:m*3.281;
+// Approximate breaking-wave height (Komar & Gaughan 1972): Hb = 0.39 g^0.2 (T H0^2)^0.4, metres. Open, exposed beach only.
+const surf=(h,t)=>h==null||t==null||h<=0?null:0.39*9.81**0.2*(t*h*h)**0.4;
+const surfRange=hb=>hb==null?"–":`${Math.max(0,Math.round(ft(hb)*0.8))}–${Math.round(ft(hb)*1.15)} ft`;
+function renderSwell(S,spot,inWin,R){
+  const M=S.marine,w=$("swell-wrap");
+  if(spot.sea&&R&&R.swell==="wind")return renderWindSwell(S,spot,inWin,R);
+  if(!spot.sea||!M||!M.swell_wave_height){w.hidden=true;return}
+  w.hidden=false;
+  const at=k=>S.time.map(t=>{const j=M.time.indexOf(t);return j<0||M[k]?.[j]==null?null:M[k][j]});
+  const sw=at("swell_wave_height"),sp=at("swell_wave_period"),sd=at("swell_wave_direction"),s2=at("secondary_swell_wave_height"),s2p=at("secondary_swell_wave_period"),ww=at("wind_wave_height"),wp=at("wind_wave_period");
+  const ser=[{name:"Primary swell (ft)",color:"#8fd3ff",values:sw.map(ft),w:2.5},{name:"Secondary swell (ft)",color:"#c3a6ff",values:s2.map(ft),w:1.5},
+    {name:"Wind chop (ft)",color:"#ffd166",values:ww.map(ft),w:1.5},{name:"Est. breaking wave (ft)",color:"#ffffff",values:sw.map((h,i)=>ft(surf(h,sp[i]))),w:1.5,dash:"5 3"}];
+  legend("swell-legend",ser.map(s=>[s.name,s.color,!!s.dash]));
+  $("swell-note").textContent=`Modelled open-ocean swell near ${spot.name} (Open-Meteo marine models). Breaking height is a rough estimate from swell height and period for an exposed beach. Sheltered spots, bars, jetties and bays will differ.`;
+  lineChart($("swell-chart"),{hourTicks:true,time:S.time,series:ser,yMin:0,fmt:r1,unit:" ft",shade:inWin,label:"Swell and waves",
+    extra:i=>`<br>Swell ${r0(sp[i])} s from ${card(sd[i])}${s2[i]!=null?` · secondary ${r0(s2p[i])} s`:""}${wp[i]!=null?` · chop ${r0(wp[i])} s`:""}`});
+}
+
+// Fetch-limited wind sea (JONSWAP): Hs = 0.0016 U^2/g sqrt(gF/U^2), Tp = 0.286 U/g (gF/U^2)^(1/3). Only for wind from the open-water sector.
+function fetchSwell(kn,dir,R){
+  if(kn==null||dir==null||kn<6)return null;const [a,b]=R.fetchFrom,inSec=a>b?(dir>=a||dir<=b):(dir>=a&&dir<=b);if(!inSec)return null;
+  const U=kn*0.5144,g=9.81,F=R.fetchKm*1000,x=g*F/(U*U);
+  return[Math.min(0.0016*U*U/g*Math.sqrt(x),0.243*U*U/g),Math.min(0.286*U/g*x**(1/3),8.13*U/g)];
+}
+function renderWindSwell(S,spot,inWin,R){
+  const M=S.marine;$("swell-wrap").hidden=false;
+  const at=k=>S.time.map(t=>{const j=M?M.time.indexOf(t):-1;return j<0||M[k]?.[j]==null?null:M[k][j]});
+  const est=S.time.map((t,i)=>fetchSwell(S.cons[i],S.dir[i],R));
+  const ser=[{name:"North wind swell, from forecast wind (ft)",color:"#8fd3ff",values:est.map(e=>e?ft(e[0]):0),w:2.5},
+    {name:"Modelled wind waves (ft)",color:"#ffd166",values:at("wind_wave_height").map(ft),w:1.5},
+    {name:"Groundswell (ft)",color:"#c3a6ff",values:at("swell_wave_height").map(ft),w:1.2,op:.7}];
+  legend("swell-legend",ser.map(s=>[s.name,s.color]));
+  $("swell-note").textContent=`In La Ventana the waves are mostly wind swell built by the El Norte over about ${R.fetchKm} km of open water to the north. It runs down the beach and lands at South Beach. The blue line estimates it from the forecast wind (north to northeast only). The yellow line is the marine model, which is coarse in the channel. ${spot.swellNote||""}`;
+  lineChart($("swell-chart"),{hourTicks:true,time:S.time,series:ser,yMin:0,fmt:r1,unit:" ft",shade:inWin,label:"Wind swell",
+    extra:i=>est[i]?`<br>Wind swell period about ${r0(est[i][1])} s`:"<br>Wind not from the north"});
+}
+
+// Plain-language wave reading per hour: approximate face height (ft) and seconds between waves.
+function waveSeries(S,spot,R){
+  const M=S.marine;if(!spot.sea||!M)return null;
+  const at=k=>S.time.map(t=>{const j=M.time.indexOf(t);return j<0||M[k]?.[j]==null?null:M[k][j]});
+  const sw=at("swell_wave_height"),sp=at("swell_wave_period"),ww=at("wind_wave_height"),wp=at("wind_wave_period");
+  return S.time.map((t,i)=>{
+    if(R.swell==="wind"){const e=fetchSwell(S.cons[i],S.dir[i],R),m=ww[i]??0;
+      let h=Math.max(e?e[0]:0,m),p=e&&e[0]>=m?e[1]:wp[i];
+      if(sw[i]!=null&&sw[i]>h){h=sw[i];p=sp[i]}
+      return{h:ft(h),p:h>0?p:null}}
+    const b=surf(sw[i],sp[i])??0,c=ww[i]??0;if(!b&&!c)return null;
+    return{h:ft(Math.sqrt(b*b+c*c)),p:b>=c?sp[i]:wp[i]}});
+}
+const feel=p=>p==null?"":p<7?"short and choppy":p<10?"mixed":p<13?"clean swell":"long-period, powerful";
+const waveRange=h=>h==null?"–":h<1?"under 1 ft":`${Math.max(1,Math.round(h*0.8))}–${Math.max(2,Math.round(h*1.2))} ft`;
+function renderWaves(S,spot,inWin,R){
+  const w=$("wave-wrap");if(!S.waves){w.hidden=true;return}w.hidden=false;
+  $("wave-note").textContent=R.swell==="wind"
+    ?"Approximate wave height and how many seconds apart the waves come, during the session window. Here it's mostly El Norte wind swell running down the beach and landing at South Beach. Full detail is further down."
+    :"Approximate wave height at an exposed beach and how many seconds apart the waves come, during the session window. Longer gaps mean cleaner, more powerful waves. Full swell detail is further down.";
+  $("wave-days").innerHTML=S.days.slice(0,5).map(D=>`<div class="day" style="border-top:4px solid ${waveColor(D.wave)}"><div class="mute small">${dlabel(D.date)}</div><b style="font-size:26px">${waveRange(D.wave)}</b><div class="rng">${D.waveP?`a wave every ~${r0(D.waveP)} s<br>${feel(D.waveP)}`:"flat"}</div></div>`).join("");
+  legend("wave-legend",WAVE_BANDS.map(b=>[b[2],b[1]]));
+  waveBars($("wave-chart"),S,inWin);
+}
+const WAVE_BANDS=[[3,"#4aa8ff","0–3 ft"],[6,"#2fd19a","3–6 ft"],[10,"#ffd166","6–10 ft"],[15,"#ff9a3c","10–15 ft"],[Infinity,"#ff4d4d","15+ ft"]];
+const waveColor=h=>h==null?"transparent":WAVE_BANDS.find(b=>h<b[0])[1];
+// 3-hour bars, each drawn as a breaking wave.
+function waveBars(el,S,inWin){
+  el._tide=null;$("wave-tidekey").innerHTML="";
+  const bins=[];for(let i=0;i<S.time.length;i+=3){const w=S.waves.slice(i,i+3).filter(Boolean);bins.push({i,h:w.length?mean(w.map(x=>x.h)):null,p:mean(w.map(x=>x.p))})}
+  el._draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight,L=34,Rp=8,T=12,B=el._tide?56:38,n=bins.length;if(!W||!n)return;
+    const top=Math.max(6,...bins.map(b=>b.h??0))*1.1,slot=(W-L-Rp)/n,bw=Math.max(3,slot*0.82),Y=v=>T+(H-T-B)*(1-v/top),base=Y(0);
+    let g="";
+    bins.forEach((b,k)=>{if(inWin(b.i))g+=`<rect x="${L+k*slot}" y="${T}" width="${slot}" height="${H-T-B}" fill="#ffffff" opacity=".05"/>`});
+    [0,3,6,10,15,20,30].filter(v=>v<=top).forEach(v=>g+=`<line x1="${L}" x2="${W-Rp}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b5f8f"/><text x="${L-6}" y="${Y(v)+4}" fill="#9fbad1" font-size="11" text-anchor="end">${v}</text>`);
+    let lastX=-99;bins.forEach((b,k)=>{const x=L+k*slot;if(hr(S.time[b.i])<3&&x-lastX>44){g+=`<text x="${x+2}" y="${H-5}" fill="#9fbad1" font-size="11" font-weight="600">${wday(S.time[b.i].slice(0,10))}</text>`;lastX=x}});
+    const hs=hourSet(slot*8);bins.forEach((b,k)=>{const h=hr(S.time[b.i]);if(hs.includes(h)){const x=L+k*slot+slot/2;g+=`<text x="${x}" y="${H-B+14}" fill="#9fbad1" font-size="9" text-anchor="middle">${hshort(h)}</text>`}});
+    bins.forEach((b,k)=>{if(!b.h)return;const x0=L+k*slot+(slot-bw)/2,w=bw,yt=Y(b.h),kk=Math.min(w*0.55,(base-yt)*0.5);
+      const d=`M${x0},${base}L${x0},${yt+kk}C${x0+w*.3},${yt+kk*.2} ${x0+w*.55},${yt-kk*.3} ${x0+w*.85},${yt}C${x0+w*1.05},${yt+kk*.25} ${x0+w*.98},${yt+kk*.95} ${x0+w*.74},${yt+kk*.78}C${x0+w*.88},${yt+kk*1.05} ${x0+w},${yt+kk*1.1} ${x0+w},${yt+kk*1.25}L${x0+w},${base}Z`;
+      g+=`<path d="${d}" fill="${waveColor(b.h)}"/>`});
+    if(el._tide)g+=tideStrip(el._tide,i=>L+i*slot/3,slot/3,H-B+19);
+    g+=`<rect id="wb-hi" x="0" y="${T}" width="${slot}" height="${H-T-B}" fill="#ffffff" opacity="0"/>`;
+    el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Approximate wave height every 3 hours">${g}</svg><div class="tip"></div>`;
+    const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),hi=svg.querySelector("#wb-hi");
+    svg.onpointermove=e=>{const bx=svg.getBoundingClientRect(),k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-bx.left-L)/slot))),b=bins[k],t=S.time[b.i],h0=hr(t);
+      hi.setAttribute("x",L+k*slot);hi.setAttribute("opacity",".1");
+      tip.innerHTML=`<b>${dlabel(t.slice(0,10))} ${hlabel(h0)}–${hlabel((h0+3)%24)}</b><br><span style="color:${waveColor(b.h)}">■</span> ${waveRange(b.h)}${b.p?`<br>A wave every ~${r0(b.p)} s · ${feel(b.p)}`:""}`;
+      tip.style.display="block";const tw=tip.offsetWidth,x=L+k*slot;tip.style.left=Math.min(W-tw-4,Math.max(4,x+slot+8-(x>W/2?tw+slot+16:0)))+"px";tip.style.top="8px"};
+    svg.onpointerleave=()=>{tip.style.display="none";hi.setAttribute("opacity","0")};
+  };
+  ro.observe(el);el._draw();
+}
+
+/* ---------- Friends of the Sea ---------- */
+const FLUKE="M46 92 L46 62 C40 52 26 44 4 42 C12 34 30 29 44 38 L50 44 L56 38 C70 29 88 34 96 42 C74 44 60 52 54 62 L54 92 Z";
+const fosCache={};
+function fosBox(spot,R){return R.bbox||[spot.lat-0.6,spot.lat+0.6,spot.lon-0.9,spot.lon+0.25]}
+async function loadFriends(spot,R){
+  const key=R.name+"|"+spot.name;if(fosCache[key])return fosCache[key];
+  const [la,lb,oa,ob]=fosBox(spot,R),list=R.species||PNW_SPECIES;
+  fosCache[key]=Promise.all(list.map(async([common,sci])=>{
+    const r=await getJSON(`https://api.gbif.org/v1/occurrence/search?scientificName=${encodeURIComponent(sci)}&hasCoordinate=true&decimalLatitude=${la},${lb}&decimalLongitude=${oa},${ob}&limit=0&facet=month&facetLimit=12`);
+    const m=new Array(12).fill(0);(r.facets?.[0]?.counts||[]).forEach(c=>{const k=+c.name-1;if(k>=0&&k<12)m[k]=c.count});
+    return{common,sci,total:r.count||0,m}}));
+  try{return await fosCache[key]}catch(e){delete fosCache[key];throw e}
+}
+async function renderFriends(S,spot,R){
+  const sec=$("sea-friends");if(!spot.sea){sec.hidden=true;return}
+  sec.hidden=false;$("fos-days").innerHTML='<p class="mute">Loading sighting records…</p>';
+  let sp;try{sp=await loadFriends(spot,R)}catch(e){$("fos-days").innerHTML=`<p class="mute">Sighting records didn't load (${esc(e.message)}).</p>`;return}
+  if(spot!==REGIONS[state.region].spots[state.spot])return;
+  const all=new Array(12).fill(0);sp.forEach(s=>s.m.forEach((c,i)=>all[i]+=c));const peak=Math.max(...all,1),total=all.reduce((a,b)=>a+b,0);
+  const days=S.days,mo0=+days[0].date.slice(5,7)-1;
+  $("fos-days").innerHTML=days.map((D,k)=>{
+    const mo=+D.date.slice(5,7)-1,season=all[mo]/peak,wind=D.cons??0,chop=ft(D.chop)??0;
+    const vis=Math.max(0.45,Math.min(1,1-Math.max(0,wind-10)/30-Math.max(0,chop-2)/12));
+    const score=total<15?null:Math.round(100*season*vis),lvl=score==null?"Not enough data":score>=70?"High":score>=45?"Good":score>=20?"Fair":"Low";
+    const fill=score==null?0:score/100,id="fk"+k;
+    return`<div class="fday"><div class="mute small">${dlabel(D.date)}</div><svg viewBox="0 0 100 100" aria-label="${lvl}"><defs><clipPath id="${id}"><rect x="0" y="${100-100*fill}" width="100" height="100"/></clipPath></defs><path d="${FLUKE}" fill="#ffffff" opacity=".14"/><path d="${FLUKE}" fill="${score>=45?"#5fe0a8":"#8fd3ff"}" clip-path="url(#${id})"/></svg><b>${lvl}</b><span class="small mute">${score==null?"":score+" / 100 · "}${vis<0.8?"whitecaps hide blows":"calm enough to spot"}</span></div>`}).join("");
+  $("fos-season").innerHTML=all.map((c,i)=>`<div class="${i===mo0?"now":""}" style="height:${Math.max(2,100*c/peak)}%" title="${c} records"></div>`).join("");
+  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  $("fos-sp-title").textContent=`Who's around in ${names[mo0]}`;
+  const ranked=sp.filter(s=>s.total).map(s=>({...s,share:s.m[mo0]/Math.max(1,Math.max(...s.m))})).sort((a,b)=>b.m[mo0]-a.m[mo0]);
+  $("fos-species").innerHTML=ranked.length?ranked.map(s=>`<div class="sp"><span>${esc(s.common)}</span><div class="track"><i style="width:${100*s.share}%;background:${s.share>=0.6?"#5fe0a8":"#2b6a9e"}"></i></div><span class="small mute">${s.m[mo0]} rec.</span></div>`).join("")+'<p class="small mute">Bar shows how this month compares with each species\' own best month.</p>':'<p class="mute">No records found in this area yet.</p>';
+  $("fos-note").textContent=`Daily chance of spotting a whale near ${spot.name}: how this month compares with the busiest month for reported sightings (${total.toLocaleString()} records within about 60 km), scaled down when wind and chop hide blows. It's an index, not a true probability.`;
+  $("fos-src").innerHTML='Sightings: <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> occurrence records, including Happywhale photo-IDs shared through OBIS-SEAMAP and iNaturalist. Reports follow where and when people are on the water, so busy whale-watch seasons and calm days are over-represented. Some records are licensed for non-commercial use only.';
+}
+const hshort=h=>h===0?"12a":h===12?"12p":(h%12)+(h<12?"a":"p");
+const hourSet=dayPx=>dayPx>=150?[6,12,18]:dayPx>=38?[12]:[];
+const DAYNAMES=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dname=d=>DAYNAMES[new Date(d+"T00:00:00Z").getUTCDay()];
+const rname=k=>{const r=rating(k);return r&&typeof r[3]==="string"&&!r[3].startsWith("<")?r[3]:"Light"};
+function todayBlurb(S,R,spot){
+  const D=S.days[0];if(!D||D.cons==null)return"No forecast for today yet.";
+  const nowIso=new Date(Date.now()+S.off*1000).toISOString().slice(0,13),ni=S.time.findIndex(t=>t.slice(0,13)===nowIso);
+  const nowH=ni>=0?hr(S.time[ni]):null;
+  let best=null;for(let k=0;k+3<=D.ix.length;k++){const blk=D.ix.slice(k,k+3),v=mean(blk.map(i=>S.cons[i]));if(v!=null&&(!best||v>best.v))best={v,i:blk[0]}}
+  const peakG=Math.max(...D.ix.map(i=>S.gust[i]??0));
+  let t=`<b>${esc(rname(D.cons))}: ${r0(D.cons)} kn ${card(D.dir)}</b> on average across today's session (${hlabel(R.win[0])}–${hlabel(R.win[1])}).`;
+  if(ni>=0&&S.cons[ni]!=null){const next=S.cons[Math.min(S.cons.length-1,ni+3)],trend=next==null?"":next-S.cons[ni]>=2?" and building":S.cons[ni]-next>=2?" and easing":" and holding steady";
+    t+=` Right now it's about ${r0(S.cons[ni])} kn ${card(S.dir[ni])}${trend}.`}
+  if(nowH!=null&&nowH>=R.win[1])t+=` Today's session window has passed; it peaked around ${best?`${hlabel(hr(S.time[best.i]))}–${hlabel(hr(S.time[best.i])+3)} at about ${r0(best.v)} kn`:"midday"}.`;
+  else if(best)t+=` The best stretch looks like ${hlabel(hr(S.time[best.i]))}–${hlabel(hr(S.time[best.i])+3)} at about ${r0(best.v)} kn, with gusts up to ${r0(peakG)} kn.`;
+  if(D.wave!=null)t+=` Waves ${waveRange(D.wave)}${D.waveP?`, every ~${r0(D.waveP)} s`:""}.`;
+  const dn=D.flags.filter(f=>f[0]!=="up").map(f=>f[1].toLowerCase()),up=D.flags.filter(f=>f[0]==="up").map(f=>f[1].toLowerCase());
+  if(dn.length)t+=` Watch for: ${esc(dn.join(", "))}.`;
+  if(up.length)t+=` Could blow harder than forecast (${esc(up.join(", "))}).`;
+  if(nowH!=null&&nowH>=R.win[1])t+=` See Week At A Glance for tomorrow.`;
+  return t;
+}
+function weekBlurb(S,R){
+  const picks=S.days.map(D=>{let best=null;for(let k=0;k+3<=D.ix.length;k++){const blk=D.ix.slice(k,k+3),v=mean(blk.map(i=>S.cons[i]));if(v!=null&&(!best||v>best.v))best={v,i:blk[0],g:Math.max(...blk.map(i=>S.gust[i]??0))}}return best&&{D,...best}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+  if(!picks.length)return"No forecast data for this spot yet.";
+  const when=p=>{const h=hr(S.time[p.i]);return`${dname(p.D.date)} ${hlabel(h)}–${hlabel(h+3)}`};
+  const top=picks[0],rt=rating(top.v);
+  if(top.v<10)return`<b>A light week.</b> The windiest stretch is ${esc(when(top))} at only about ${r0(top.v)} kn, so it's a better week for paddling or rest.`;
+  let t=`<b>Best Bet: ${esc(when(top))}</b>, around ${r0(top.v)} kn${typeof rt[3]==="string"&&!rt[3].startsWith("<")?` (${esc(rt[3])})`:""} with gusts near ${r0(top.g)} kn.`;
+  const second=picks.find(p=>p.D!==top.D&&p.v>=10);
+  if(second)t+=` Next best is ${esc(when(second))} at about ${r0(second.v)} kn.`;
+  const rideable=S.days.filter(D=>(D.cons??0)>=13).length;
+  t+=` ${rideable} of ${S.days.length} days average 13 kn or more across the session.`;
+  const dn=top.D.flags.filter(f=>f[0]==="down").map(f=>f[1].toLowerCase()),up=top.D.flags.filter(f=>f[0]==="up").map(f=>f[1].toLowerCase());
+  if(dn.length)t+=` Watch out for ${esc(dn.join(" and "))} on ${dname(top.D.date)}, which could hold it back.`;
+  else if(up.length)t+=` Signs on ${dname(top.D.date)} (${esc(up.join(", "))}) suggest it could blow even harder than forecast.`;
+  return t;
+}
+const tideWord=(v,i)=>({high:"high",low:"low",flood:"flooding (rising)",ebb:"ebbing (falling)"})[tideStates(v).st[i]]||"–";
+/* ---------- this month in past years ---------- */
+const mhCache={};
+async function renderMonthHist(S,spot,R){
+  const ym=S.days[0].date.slice(0,7),Y=+ym.slice(0,4),M=+ym.slice(5,7),dim=new Date(Date.UTC(Y,M,0)).getUTCDate();
+  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const years=[];for(let y=2022;y<Y;y++)years.push(y);
+  $("mh-title").textContent=`${names[M-1]} in past years`;
+  $("mh-note").textContent="Loading past years…";$("mh-chart").innerHTML="";$("mh-legend").innerHTML="";
+  const key=spot.name+"|"+ym;
+  if(!mhCache[key])mhCache[key]=Promise.all(years.map(y=>{const mm=String(M).padStart(2,"0"),last=new Date(Date.UTC(y,M,0)).getUTCDate();
+    return getJSON(`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&start_date=${y}-${mm}-01&end_date=${y}-${mm}-${last}&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=auto`)}));
+  let res;try{res=await mhCache[key]}catch(e){delete mhCache[key];$("mh-note").textContent=`Past-year data didn't load (${e.message}).`;return}
+  if(spot!==REGIONS[state.region].spots[state.spot])return;
+  // session-window average for each day of the month, for each year
+  const per=Array.from({length:31},()=>[]);
+  res.forEach(r=>{const d={};r.hourly.time.forEach((t,i)=>{const h=hr(t);if(h<R.win[0]||h>=R.win[1])return;const v=r.hourly.wind_speed_10m[i];if(v==null)return;(d[t.slice(8,10)]=d[t.slice(8,10)]||[]).push(v)});
+    Object.entries(d).forEach(([dd,v])=>per[+dd-1].push(mean(v)))});
+  const bars=Array.from({length:dim},(_,k)=>({d:k+1,avg:mean(per[k]),lo:per[k].length?Math.min(...per[k]):null,hi:per[k].length?Math.max(...per[k]):null,n:per[k].length}));
+  const fc={};S.days.forEach(D=>{if(D.date.startsWith(ym))fc[+D.date.slice(8,10)]=D.cons});
+  // "this week" in past years: the forecast's dates that fall in this month
+  const wk=Object.keys(fc).map(Number);
+  if(wk.length>=3&&$("week-hist")){
+    const yr=res.map((r,yi)=>{const d={};r.hourly.time.forEach((t,i)=>{const dd=+t.slice(8,10),h=hr(t);if(!wk.includes(dd)||h<R.win[0]||h>=R.win[1])return;const v=r.hourly.wind_speed_10m[i];if(v!=null)(d[dd]=d[dd]||[]).push(v)});
+      const dm=Object.values(d).map(mean);return{y:years[yi],avg:mean(dm),good:dm.filter(v=>v>=13).length,n:dm.length}}).filter(x=>x.avg!=null);
+    if(yr.length){const hAvg=mean(yr.map(x=>x.avg)),fAvg=mean(wk.map(k=>fc[k])),diff=fAvg-hAvg,lo=yr.reduce((a,b)=>a.avg<b.avg?a:b),hi=yr.reduce((a,b)=>a.avg>b.avg?a:b);
+      const goodPer=mean(yr.map(x=>x.good/x.n*wk.length));
+      $("week-hist").innerHTML=`In previous years (${years[0]}–${years[years.length-1]}), these same dates averaged about <b>${r0(hAvg)} kn</b> in the session window, with roughly ${r0(goodPer)} of ${wk.length} days at 13 kn or more.${r0(hi.avg)!==r0(lo.avg)?` The windiest was ${hi.y} at ${r0(hi.avg)} kn and the calmest ${lo.y} at ${r0(lo.avg)} kn.`:""} This year's forecast is ${Math.abs(diff)<2?"right in line with that":`running about ${r0(Math.abs(diff))} kn ${diff>0?"windier":"lighter"} than usual`}.`}}
+  const today=+S.days[0].date.slice(8,10);
+  const all=bars.map(b=>b.avg).filter(x=>x!=null),monthAvg=mean(all);
+  $("mh-note").textContent=`Average wind during the session window (${hlabel(R.win[0])}–${hlabel(R.win[1])}) on each day of ${names[M-1]}, ${years[0]}–${years[years.length-1]}, from archived high-resolution model forecasts. Across the month that's about ${r0(monthAvg)} kn. White dots are this week's forecast. With only ${years.length} years, one windy or calm year moves a bar a lot, so read it as a rough pattern.`;
+  $("mh-legend").innerHTML=RATINGS.map((r,i)=>`<span><i style="background:${r[1]};height:8px"></i>${i===0?"Under 10 kn":typeof r[3]==="string"&&!r[3].startsWith("<")?r[3]:""}</span>`).join("")+`<span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>This week's forecast</span>`;
+  const el=$("mh-chart");
+  el._draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight,L=34,Rp=8,T=12,B=26,n=bars.length;if(!W)return;
+    const top=Math.max(25,...bars.map(b=>b.avg??0),...Object.values(fc).map(v=>v??0))*1.12,slot=(W-L-Rp)/n,bw=Math.max(3,slot*0.72),Y=v=>T+(H-T-B)*(1-v/top);
+    let g="";[0,10,20,30,40].filter(v=>v<=top).forEach(v=>g+=`<line x1="${L}" x2="${W-Rp}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b5f8f"/><text x="${L-6}" y="${Y(v)+4}" fill="#9fbad1" font-size="11" text-anchor="end">${v}</text>`);
+    bars.forEach((b,k)=>{const x=L+k*slot+(slot-bw)/2;
+      if(b.d===today)g+=`<rect x="${L+k*slot}" y="${T}" width="${slot}" height="${H-T-B}" fill="#ffffff" opacity=".07"/>`;
+      if(b.avg!=null)g+=`<rect x="${x}" y="${Y(b.avg)}" width="${bw}" height="${Y(0)-Y(b.avg)}" rx="2" fill="${windColor(b.avg)}"/>`;
+      if(b.d===1||b.d%5===0||b.d===today)g+=`<text x="${x+bw/2}" y="${H-8}" fill="${b.d===today?"#ffffff":"#9fbad1"}" font-size="10" font-weight="${b.d===today?700:400}" text-anchor="middle">${b.d===today?"Today":b.d}</text>`;
+      if(fc[b.d]!=null)g+=`<circle cx="${x+bw/2}" cy="${Y(fc[b.d])}" r="4.5" fill="#ffffff" stroke="#103a63" stroke-width="2"/>`});
+    g+=`<rect id="mh-hi" x="0" y="${T}" width="${slot}" height="${H-T-B}" fill="#ffffff" opacity="0"/>`;
+    el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average session wind by day of the month in past years">${g}</svg><div class="tip"></div>`;
+    const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),hi=svg.querySelector("#mh-hi");
+    svg.onpointermove=e=>{const bx=svg.getBoundingClientRect(),k=Math.max(0,Math.min(n-1,Math.floor((e.clientX-bx.left-L)/slot))),b=bars[k];
+      hi.setAttribute("x",L+k*slot);hi.setAttribute("opacity",".1");
+      tip.innerHTML=`<b>${names[M-1]} ${b.d}</b><br>Past-year average: ${r0(b.avg)} kn${b.n>1?`<br>Range ${r0(b.lo)}–${r0(b.hi)} kn over ${b.n} years`:""}${fc[b.d]!=null?`<br>This year's forecast: ${r0(fc[b.d])} kn`:""}`;
+      tip.style.display="block";const tw=tip.offsetWidth,x=L+k*slot;tip.style.left=Math.min(W-tw-4,Math.max(4,x+slot+8-(x>W/2?tw+slot+16:0)))+"px";tip.style.top="8px"};
+    svg.onpointerleave=()=>{tip.style.display="none";hi.setAttribute("opacity","0")};
+  };
+  ro.observe(el);el._draw();
+}
+
+/* ---------- charts ---------- */
+const ro=new ResizeObserver(es=>es.forEach(e=>e.target._draw&&e.target._draw()));
+function lineChart(el,o){
+  el._draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight,L=34,Rp=8,T=10,B=(o.hourTicks?38:24)+(o.tide?18:0),n=o.time.length;if(!W||!n)return;
+    const all=o.series.flatMap(s=>s.values).filter(x=>x!=null);
+    let y0=o.yMin??Math.min(0,...all),y1=o.yMax??Math.max(...all,1);if(o.yPad){const p=(y1-y0)*o.yPad;y0-=p;y1+=p}if(y1===y0)y1=y0+1;
+    const X=i=>L+(W-L-Rp)*i/Math.max(1,n-1),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
+    let g="";
+    if(o.shade){let s=null;for(let i=0;i<=n;i++){const on=i<n&&o.shade(i);if(on&&s==null)s=i;if(!on&&s!=null){g+=`<rect x="${X(s)}" y="${T}" width="${Math.max(1,X(i-1)-X(s))}" height="${H-T-B}" fill="#ffffff" opacity=".05"/>`;s=null}}}
+    const step=niceStep((y1-y0)/4);for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step){g+=`<line x1="${L}" x2="${W-Rp}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b5f8f"/><text x="${L-6}" y="${Y(v)+4}" fill="#9fbad1" font-size="11" text-anchor="end">${+v.toFixed(2)}</text>`}
+    (o.refs||[]).forEach(r=>{if(r.v>y0&&r.v<y1)g+=`<line x1="${L}" x2="${W-Rp}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="${r.c||"#9fbad1"}" stroke-dasharray="2 4"/>`});
+    let lastX=-99;o.time.forEach((t,i)=>{if(hr(t)===0&&X(i)-lastX>44){g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#2b5f8f"/><text x="${X(i)+3}" y="${H-5}" fill="#9fbad1" font-size="11" font-weight="600">${wday(t.slice(0,10))}</text>`;lastX=X(i)}});
+    if(o.hourTicks){const hs=hourSet((W-L-Rp)*24/Math.max(1,n-1));o.time.forEach((t,i)=>{const h=hr(t);if(hs.includes(h))g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${H-B}" y2="${H-B+4}" stroke="#9fbad1"/><text x="${X(i)}" y="${H-B+14}" fill="#9fbad1" font-size="9" text-anchor="middle">${hshort(h)}</text>`})}
+    for(const s of o.series){let d="",pen=false;s.values.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);pen=true});
+      if(s.fill){const ix=s.values.map((v,i)=>v==null?null:i).filter(i=>i!=null);if(ix.length)g+=`<path d="${d}L${X(ix[ix.length-1]).toFixed(1)} ${Y(Math.max(y0,0))}L${X(ix[0]).toFixed(1)} ${Y(Math.max(y0,0))}Z" fill="${s.fill}"/>`}
+      g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||1.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linejoin="round" opacity="${s.op||1}"/>`}
+    let lastM=-99;(o.marks||[]).forEach(m=>{const v=o.series[m.s].values[m.i];if(v==null)return;const x=X(m.i);if(x-lastM<16&&!m.force)return;lastM=x;
+      g+=`<text x="${x}" y="${Y(v)-(m.below?-14:7)}" font-size="${m.size||10}" font-weight="700" text-anchor="middle" fill="${m.c||"#ffffff"}" stroke="#103a63" stroke-width="3" paint-order="stroke">${Math.round(v)}</text>`});
+    if(o.tide){const w=(W-L-Rp)/Math.max(1,n-1);g+=tideStrip(o.tide,i=>X(i)-w/2,w,H-B+19)}
+    g+=`<line id="${el.id}-cur" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#ffffff" opacity="0"/>`;
+    el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||"chart")}">${g}</svg><div class="tip"></div>`;
+    const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),cur=svg.querySelector("line:last-of-type");
+    svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left,i=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-Rp)*(n-1))));
+      cur.setAttribute("x1",X(i));cur.setAttribute("x2",X(i));cur.setAttribute("opacity",".4");
+      const t=o.time[i];tip.innerHTML=`<b>${dlabel(t.slice(0,10))} ${hlabel(hr(t))}</b><br>`+o.series.filter(s=>!s.noTip).map(s=>`<span style="color:${s.color}">■</span> ${esc(s.name)}: ${s.values[i]==null?"–":(o.fmt||r0)(s.values[i])}${o.unit||""}`).join("<br>")+(o.extra?o.extra(i):"");
+      tip.style.display="block";const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-4,Math.max(4,X(i)+12-(X(i)>W/2?tw+24:0)))+"px";tip.style.top="8px"};
+    svg.onpointerleave=()=>{tip.style.display="none";cur.setAttribute("opacity","0")};
+  };
+  ro.observe(el);el._draw();
+}
+function niceStep(x){const p=10**Math.floor(Math.log10(x||1)),m=x/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+const legend=(id,items)=>$(id).innerHTML=items.map(([n,c,dash])=>`<span><i style="background:${dash?`repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 7px)`:c}"></i>${esc(n)}</span>`).join("");
+
+/* ---------- render ---------- */
+function spotOptions(k,sel){let html="",grp=null;
+  REGIONS[k].spots.forEach((s,i)=>{if(s.group!==grp){if(grp)html+="</optgroup>";if(s.group)html+=`<optgroup label="${esc(s.group)}">`;grp=s.group}html+=`<option value="${i}" ${i===sel?"selected":""}>${esc(s.name)}</option>`});
+  return html+(grp?"</optgroup>":"")}
+function renderTabs(){$("nav").innerHTML=Object.entries(REGIONS).map(([k,R])=>{const on=k===state.region;
+  return`<div class="reg${on?" on":""}"><button data-r="${k}" aria-pressed="${on}">${esc(R.name)}</button><select data-r="${k}" aria-label="${esc(R.name)} spot">${spotOptions(k,on?state.spot:defSpot(k))}</select></div>`}).join("")}
+
+async function render(quiet){
+  const R=REGIONS[state.region],spot=R.spots[state.spot];
+  if(!quiet){renderTabs();$("main").classList.add("busy");
+    $("region-name").textContent=R.name+(spot.group?" · "+spot.group:"");$("headline").textContent=spot.name;
+    $("ov-title").textContent=R.name+" at a glance";
+    $("status").textContent=`Loading ${R.name} forecasts…`}
+  let data;try{data=await loadRegion(state.region)}catch(e){
+    if(R!==REGIONS[state.region])return;$("status").textContent="Couldn't load "+R.name+" forecasts ("+e.message+"). This page fetches live data, so open it in a normal browser tab or on your site.";return}
+  if(R!==REGIONS[state.region]||spot!==R.spots[state.spot])return;
+  $("main").classList.remove("busy");
+  const S=data.spots[state.spot];
+  const notes=[];if(data.gradErr)notes.push("gradients unavailable");if(data.marineErr)notes.push("marine data unavailable");
+  const at=new Date(data.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  if(data.stale)notes.push(`couldn't refresh, showing the forecast loaded at ${at}`);
+  $("status").textContent=notes.length?"Note: "+notes.join("; ")+".":"";
+  const best=S.days.slice().sort((a,b)=>(b.cons??0)-(a.cons??0))[0];
+  $("region-name").textContent=R.name+(spot.group?" · "+spot.group:"");
+  $("headline").textContent=best&&best.cons!=null?`${spot.name}: best window ${dlabel(best.date)}, ${r0(best.cons)} kn ${card(best.dir)}`:`${spot.name}: no forecast data`;
+  $("meta").innerHTML=`<span>${spot.lat.toFixed(3)}, ${spot.lon.toFixed(3)}</span><span>Updated ${new Date(data.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}, refreshes hourly</span><span>Session window ${hlabel(R.win[0])}–${hlabel(R.win[1])} local</span><span>Models: ${S.ids.map(id=>MODELS.find(m=>m[0]===id)[1]).join(", ")}${S.nbm?" + NOAA blend":""}</span>`;
+  const inWin=i=>{const h=hr(S.time[i]);return h>=R.win[0]&&h<R.win[1]};
+  const yTop=Math.max(30,...S.gust.filter(x=>x!=null))+4;
+  const marks=[];S.time.forEach((t,i)=>{const h=hr(t);if(inWin(i)&&(h-R.win[0])%3===0)marks.push({s:0,i})});
+  S.days.forEach(D=>{let bi=null;D.ix.forEach(i=>{if(S.gust[i]!=null&&(bi==null||S.gust[i]>S.gust[bi]))bi=i});if(bi!=null)marks.push({s:1,i:bi,c:"#ff8fab",size:9,force:true})});
+  legend("wind-legend",[["Wind (kn), average of 4 models","#8fd3ff"],["Gusts (kn)","#ff5c8a",true]]);
+  const windOpts={hourTicks:true,time:S.time,series:[{name:"Wind",color:"#8fd3ff",values:S.cons,w:3.5,fill:"rgba(143,211,255,.16)"},{name:"Gusts",color:"#ff5c8a",values:S.gust,dash:"4 3",w:1.5}],marks,
+    yMin:0,yMax:yTop,unit:" kn",shade:inWin,label:"Wind forecast",
+    refs:[{v:12,c:"#2a9d78"},{v:18,c:"#d9a92b"},{v:25,c:"#e0563f"}],extra:i=>`<br>Direction ${card(S.dir[i])}${S.nbm&&S.nbm[i]!=null?`<br>NOAA blend: ${r0(S.nbm[i])} kn`:""}${windOpts.tide?`<br>Tide ${tideWord(windOpts.tide,i)}`:""}`};
+  $("wind-tidekey").innerHTML="";lineChart($("wind-chart"),windOpts);
+  tideSeries(S,spot).then(v=>{if(!v||spot!==REGIONS[state.region].spots[state.spot])return;
+    windOpts.tide=v;$("wind-chart")._draw();$("wind-tidekey").innerHTML=tideKey();
+    const wc=$("wave-chart");if(!$("wave-wrap").hidden){wc._tide=v;wc._draw&&wc._draw();$("wave-tidekey").innerHTML=tideKey()}});
+  const mser=S.ids.map(id=>{const m=MODELS.find(x=>x[0]===id);return{name:m[1],color:m[2],values:S.mods[id].wind_speed_10m,op:.85}});
+  if(S.nbm)mser.push({name:NBM[1],color:NBM[2],values:S.nbm,w:2.2,dash:"7 3"});
+  mser.push({name:"Average",color:"#ffffff",values:S.cons,w:3},{name:"Gust",color:"#ff5c8a",values:S.gust,dash:"4 3",w:1.5});
+  legend("model-legend",mser.map(s=>[s.name,s.color,!!s.dash]));
+  lineChart($("model-chart"),{hourTicks:true,time:S.time,series:mser,yMin:0,yMax:Math.max(30,...S.gust.filter(x=>x!=null))+2,unit:" kn",shade:inWin,label:"Hourly wind by model",
+    refs:[{v:12,c:"#2a9d78"},{v:18,c:"#d9a92b"},{v:25,c:"#e0563f"}],extra:i=>`<br>Direction ${card(S.dir[i])} · spread ${r0(S.spread[i])} kn`});
+
+  $("today-text").innerHTML=todayBlurb(S,R,spot);$("today").style.borderLeftColor=windColor(S.days[0]?.cons)||"var(--sky)";
+  $("week-text").innerHTML=weekBlurb(S,R)+' <span id="week-hist"></span>';
+  $("days").innerHTML=S.days.slice(0,5).map(D=>{const rt=rating(D.cons);return`<div class="day">${rt?`<div class="band" style="background:${rt[1]};color:${rt[2]}">${rt[3]}</div>`:""}<div class="mute small">${dlabel(D.date)}</div>
+    <b>${r0(D.cons)}</b> kn ${card(D.dir)}<div class="rng">models ${r0(D.lo)}–${r0(D.hi)} · peak ${r0(D.peak)} · gust ${r0(D.gust)}</div>${D.wave!=null?`<div class="rng" style="color:var(--ink)">Waves ${waveRange(D.wave)}${D.waveP?`, every ~${r0(D.waveP)} s`:""}</div>`:""}${R.swell==="wind"?`<div class="rng">Wind swell ${D.wsHrs?`~${r1(ft(D.ws))} ft @ ${r0(D.wsP)} s from the north`:"none from the north"} · modelled chop ${r1(ft(D.chop))} ft${D.wsHrs&&spot.swellNote&&spot.name==="South Beach"?" · landing here":""}</div>`:D.swell!=null?`<div class="rng">Swell ${r0(ft(D.swell))} ft @ ${r0(D.swellP)} s ${card(D.swellDir)} · surf ~${surfRange(D.surf)} · chop ${r1(ft(D.chop))} ft</div>`:""}
+    ${D.flags.map(([k,t,d])=>`<span class="flag ${k}">${t} <span>· ${esc(d)}</span></span>`).join("")||`<span class="flag"><span>No bust signals</span></span>`}</div>`}).join("");
+
+  if(data.grads){$("grad-note").textContent=R.grads.map(g=>g[0]+": "+g[3]).join(". ")+". In millibars (0.10 inHg is about 3.4 mb).";
+    const gs=data.grads.map((g,i)=>({name:g.name,color:GRAD_COLORS[i],values:g.v,w:2}));legend("grad-legend",gs.map(s=>[s.name,s.color]));
+    lineChart($("grad-chart"),{time:data.grads.time,series:gs,unit:" mb",fmt:r1,yPad:.1,refs:[{v:0,c:"#ffffff"}],label:"Pressure gradients",shade:i=>{const h=hr(data.grads.time[i]);return h>=R.win[0]&&h<R.win[1]},
+      extra:i=>"<br>"+data.grads.map(g=>`${esc(g.name.split(" − ")[0])}: ${r1(g.v[i]==null?null:g.v[i]*0.02953*10)} ×0.1 inHg`).join("<br>")})}
+  else{$("grad-note").textContent="Gradient data didn't load.";$("grad-chart").innerHTML="";$("grad-legend").innerHTML=""}
+
+  const rows=[["Surface→850 hPa drop (°C)",D=>r1(D.lapse)],["850 hPa wind (kn)",D=>r0(D.w850)],["Boundary layer (m)",D=>r0(D.blh)],["Low cloud (%)",D=>r0(D.lowc)],["Air − sea (°C)",D=>D.airSea==null?"–":r1(D.airSea)],["CAPE (J/kg)",D=>r0(D.cape)]];
+  $("stab").innerHTML=`<thead><tr><th></th>${S.days.map(D=>`<th>${wday(D.date)}</th>`).join("")}</tr></thead><tbody>`+rows.map(([n,f])=>`<tr><td>${n}</td>${S.days.map(D=>`<td>${f(D)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+
+  renderWaves(S,spot,inWin,R);
+  renderSwell(S,spot,inWin,R);
+  renderFriends(S,spot,R);
+  renderMonthHist(S,spot,R);
+  renderWater(S,spot);
+  renderOverview(data,R);
+  $("hist").innerHTML=state.hist[spot.name]||"";
+  $("links").innerHTML=`Cross-check: <a href="https://www.iwindsurf.com/windandwhere.iws?regionID=219&Isection=Pressure+Report" target="_blank" rel="noopener">iWindsurf Gorge pressure report</a> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=46029" target="_blank" rel="noopener">NOAA buoy 46029 (Columbia River Bar)</a> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=46050" target="_blank" rel="noopener">NOAA buoy 46050 (Stonewall Bank)</a>`;
+}
+
+function noaaTide(S,spot){
+  if(!spot.tide)return Promise.resolve(null);const today=S.time[0].slice(0,10).replace(/-/g,"");
+  if(!state.tide[spot.tide])state.tide[spot.tide]=Promise.all(["h","hilo"].map(iv=>getJSON(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=${spot.tide}&begin_date=${today}&range=168&datum=MLLW&units=english&time_zone=lst_ldt&interval=${iv}&format=json&application=wind_read`))).catch(()=>null);
+  return state.tide[spot.tide];
+}
+// Hourly tide level aligned to S.time: NOAA predictions where we have a station, else modelled sea level.
+async function tideSeries(S,spot){
+  if(!spot.sea)return null;const t=await noaaTide(S,spot);
+  if(t&&t[0]?.predictions){const m={};t[0].predictions.forEach(p=>m[p.t.replace(" ","T")]=+p.v);const v=S.time.map(x=>m[x]??null);if(v.some(x=>x!=null))return v}
+  const M=S.marine;if(M?.sea_level_height_msl){const v=S.time.map(x=>{const j=M.time.indexOf(x);return j<0?null:M.sea_level_height_msl[j]});if(v.some(x=>x!=null))return v}
+  return null;
+}
+const TIDE_C={high:"#bfe6ff",flood:"#3f8fd0",low:"#f0b35a",ebb:"#9b84d0"};
+function tideStates(v){
+  const ext=[];for(let i=1;i<v.length-1;i++){if(v[i]==null||v[i-1]==null||v[i+1]==null)continue;if(v[i]>=v[i-1]&&v[i]>v[i+1])ext.push([i,"high"]);if(v[i]<=v[i-1]&&v[i]<v[i+1])ext.push([i,"low"])}
+  return{ext,st:v.map((x,i)=>{if(x==null)return null;const near=ext.find(e=>Math.abs(e[0]-i)<=1);if(near)return near[1];const a=v[i-1]??x,b=v[i+1]??x;return b>=a?"flood":"ebb"})};
+}
+// Draws the tide strip: x(i) gives the left edge of hour i, w the width of one hour.
+function tideStrip(v,x,w,y){
+  const {ext,st}=tideStates(v);let g=`<text x="${x(0)-6}" y="${y+9}" fill="#9fbad1" font-size="9" text-anchor="end">Tide</text>`;
+  st.forEach((k,i)=>{if(k)g+=`<rect x="${x(i)}" y="${y}" width="${w+0.5}" height="11" fill="${TIDE_C[k]}"/>`});
+  ext.forEach(([i,k])=>g+=`<text x="${x(i)+w/2}" y="${y+9}" font-size="9" font-weight="700" text-anchor="middle" fill="#0b2238">${k==="high"?"H":"L"}</text>`);
+  return g;
+}
+const tideKey=()=>`<span class="small mute">Tide:</span> `+[["High","high"],["Flooding (rising)","flood"],["Low","low"],["Ebbing (falling)","ebb"]].map(([n,k])=>`<span><i style="background:${TIDE_C[k]};height:8px"></i>${n}</span>`).join("");
+async function renderWater(S,spot){
+  const tc=$("tide-chart"),hl=$("hilo");
+  if(!spot.sea){$("water-note").textContent=`${spot.name} isn't open sea, so tide and ocean current aren't shown. On the Columbia above Astoria, river level and dam releases matter more than tide.`;tc.innerHTML="";hl.innerHTML="";$("tide-legend").innerHTML="";return}
+  const M=S.marine;let tide=null;
+  if(spot.tide)tide=await noaaTide(S,spot);
+  if(spot!==REGIONS[state.region].spots[state.spot])return;
+  const ser=[];let note;
+  if(tide&&tide[0]?.predictions){
+    const map={};tide[0].predictions.forEach(p=>map[p.t.replace(" ","T")]=+p.v);
+    ser.push({name:`Tide at ${spot.tideName} (ft, MLLW)`,color:"#8fd3ff",values:S.time.map(t=>map[t]??null),w:2});
+    note=`Tide predictions from NOAA station ${spot.tideName} (${spot.tide}). Current speed is modelled (Mercator ocean model, about 8 km grid, tides included) and is rough near jetties and bars.`;
+    const hi=tide[1]?.predictions||[];
+    hl.innerHTML=`<thead><tr><th>High / low</th><th>Time</th><th>Height</th></tr></thead><tbody>`+hi.slice(0,16).map(p=>`<tr><td>${p.type==="H"?"High":"Low"}</td><td>${esc(dlabel(p.t.slice(0,10)))} ${esc(p.t.slice(11))}</td><td>${r1(+p.v)} ft</td></tr>`).join("")+"</tbody>";
+  }else if(M?.sea_level_height_msl){
+    ser.push({name:"Modelled sea level (m)",color:"#8fd3ff",values:S.time.map(t=>{const j=M.time.indexOf(t);return j<0?null:M.sea_level_height_msl[j]}),w:2});
+    note=spot.tide?"NOAA tide predictions didn't load, so this shows modelled sea level instead.":"No public tide-prediction feed here yet, so this shows modelled sea level (tide included, coarse grid). Check times against a La Paz tide table before you plan around a sandbar.";
+    hl.innerHTML=hiloFrom(S,M);
+  }
+  if(M?.ocean_current_velocity){ser.push({name:"Current (kn)",color:"#ffd166",values:S.time.map(t=>{const j=M.time.indexOf(t);return j<0||M.ocean_current_velocity[j]==null?null:M.ocean_current_velocity[j]/1.852}),w:1.5})}
+  $("water-note").textContent=note||"Marine data didn't load for this spot.";
+  legend("tide-legend",ser.map(s=>[s.name,s.color]));
+  if(ser.length)lineChart(tc,{time:S.time,series:ser,fmt:r1,yPad:.08,label:"Tide and current",extra:i=>{const j=M?M.time.indexOf(S.time[i]):-1;const d=j>=0?M.ocean_current_direction?.[j]:null;return d==null?"":`<br>Current flowing toward ${card(d)}`}});
+  else tc.innerHTML="";
+}
+function hiloFrom(S,M){const v=S.time.map(t=>{const j=M.time.indexOf(t);return j<0?null:M.sea_level_height_msl[j]}),out=[];
+  for(let i=1;i<v.length-1;i++){if(v[i]==null||v[i-1]==null||v[i+1]==null)continue;if(v[i]>v[i-1]&&v[i]>=v[i+1])out.push(["High",i]);if(v[i]<v[i-1]&&v[i]<=v[i+1])out.push(["Low",i])}
+  return`<thead><tr><th>High / low (modelled)</th><th>About</th><th>Level</th></tr></thead><tbody>`+out.slice(0,16).map(([k,i])=>`<tr><td>${k}</td><td>${dlabel(S.time[i].slice(0,10))} ${hlabel(hr(S.time[i]))}</td><td>${r1(v[i])} m</td></tr>`).join("")+"</tbody>"}
+
+function renderOverview(data,R){
+  $("ov-title").textContent=R.name+" at a glance";
+  const dates=data.spots[0].days.map(d=>d.date);
+  $("overview").innerHTML=`<thead><tr><th>Spot</th>${dates.map(d=>`<th>${wday(d)}</th>`).join("")}</tr></thead><tbody>`+data.spots.map((S,i)=>`<tr data-i="${i}"><td>${i===state.spot?"<b>":""}${esc(R.spots[i].name)}${i===state.spot?"</b>":""}</td>${S.days.map(D=>{const up=D.flags.some(f=>f[0]==="up"),dn=D.flags.some(f=>f[0]==="down");
+    return`<td><span class="cell" style="background:${windColor(D.cons)};color:${inkFor(D.cons)}">${r0(D.cons)}${up?" ▲":""}${dn?" ▼":""}</span></td>`}).join("")}</tr>`).join("")+"</tbody>";
+}
+
+async function loadHistory(){
+  const R=REGIONS[state.region],spot=R.spots[state.spot],data=state.cache[state.region];if(!data)return;
+  const t0=data.spots[state.spot].time[0].slice(0,10),end=new Date(t0+"T00:00:00Z");end.setUTCDate(end.getUTCDate()-7);
+  const start=new Date(end);start.setUTCFullYear(start.getUTCFullYear()-5);const f=d=>d.toISOString().slice(0,10);
+  $("hist").textContent="Loading five years of hourly reanalysis…";
+  try{const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${spot.lat}&longitude=${spot.lon}&start_date=${f(start)}&end_date=${f(end)}&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=auto`);
+    const days={};r.hourly.time.forEach((t,i)=>{const h=hr(t);if(h<R.win[0]||h>=R.win[1])return;const d=t.slice(0,10);(days[d]=days[d]||[]).push(r.hourly.wind_speed_10m[i])});
+    const mo=Array.from({length:12},()=>({n:0,a:0,b:0}));
+    for(const[d,v]of Object.entries(days)){const m=mean(v);if(m==null)continue;const k=mo[+d.slice(5,7)-1];k.n++;if(m>=12)k.a++;if(m>=18)k.b++}
+    const cm=+t0.slice(5,7)-1,names=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const html=mo.map((k,i)=>{const a=k.n?k.a/k.n*100:0,b=k.n?k.b/k.n*100:0;return`<div class="bar${i===cm?" now":""}"><span>${names[i]}</span><div class="track"><i style="width:${a}%;background:#2a6688"></i><i style="width:${b}%;background:#2fd19a"></i></div><span class="small">${Math.round(a)}% · ${Math.round(b)}%</span></div>`}).join("");
+    state.hist[spot.name]=html;if(spot===REGIONS[state.region].spots[state.spot])$("hist").innerHTML=html;
+  }catch(e){$("hist").textContent="History didn't load ("+e.message+")."}
+}
+
+const go=(r,i)=>{state.region=r;state.spot=i;try{localStorage.setItem("windread",JSON.stringify({r,s:i}))}catch(_){};render()};
+$("nav").onclick=e=>{const b=e.target.closest("button[data-r]");if(b)go(b.dataset.r,defSpot(b.dataset.r))};
+$("nav").onchange=e=>{const sel=e.target.closest("select[data-r]");if(sel)go(sel.dataset.r,+sel.value)};
+$("overview").onclick=e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;state.spot=+tr.dataset.i;render();window.scrollTo({top:0,behavior:"smooth"})};
+$("load-hist").onclick=loadHistory;
+const refreshIfStale=()=>{const c=state.cache[state.region];if(!document.hidden&&c&&Date.now()-c.at>=MAXAGE&&Date.now()>=(c.retryAt||0)&&!$("main").classList.contains("busy"))render(true)};
+setInterval(refreshIfStale,60*1000);
+document.addEventListener("visibilitychange",refreshIfStale);
+try{const s=JSON.parse(localStorage.getItem("windread")||"null");if(s&&REGIONS[s.r]&&REGIONS[s.r].spots[s.s]){state.region=s.r;state.spot=s.s}}catch(_){}
+render();
+
+// ---- installable app ----
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)$("install").hidden=false});
+if(isIOS&&!standalone)$("install").hidden=false;
+$("install").onclick=async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("install").hidden=true;return}
+  if(isIOS&&!document.querySelector(".ios-tip")){const d=document.createElement("div");d.className="ios-tip";
+    d.innerHTML='<span>To install, tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.</span><button type="button">OK</button>';
+    d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)}
+};
+window.addEventListener("appinstalled",()=>{$("install").hidden=true});
+}
+</script>
+</body>
+</html>
