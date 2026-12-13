@@ -245,11 +245,11 @@ th{color:var(--mute);font-weight:600}
 </section>
 
 <style>
-footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:14px 0 28px;color:var(--mute)}
+footer p{margin:0}footer a{color:var(--mute)}
 </style>
 <footer>
-  <p>Forecasts, archived past forecasts, reanalysis, swell, sea temperature, modelled sea level and currents: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0). Models: ECMWF IFS 0.25°, NOAA GFS with HRRR blended over the US, DWD ICON and Environment Canada GEM. Marine-life sightings: GBIF.org. US tide predictions: <a href="https://tidesandcurrents.noaa.gov/">NOAA CO-OPS</a>. Spot coordinates are approximate and can be edited in the page's SPOTS list.</p>
-  <p id="links"></p>
+  <p class="small"><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> · Sightings via <a href="https://www.gbif.org/">GBIF.org</a></p>
 </footer>
 </main>
 
@@ -736,7 +736,6 @@ async function render(quiet){
   renderWater(S,spot);
   renderOverview(data,R);
   $("hist").innerHTML=state.hist[spot.name]||"";
-  $("links").innerHTML=`Cross-check: <a href="https://www.iwindsurf.com/windandwhere.iws?regionID=219&Isection=Pressure+Report" target="_blank" rel="noopener">iWindsurf Gorge pressure report</a> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=46029" target="_blank" rel="noopener">NOAA buoy 46029 (Columbia River Bar)</a> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=46050" target="_blank" rel="noopener">NOAA buoy 46050 (Stonewall Bank)</a>`;
 }
 
 function noaaTide(S,spot){
