@@ -101,7 +101,10 @@ main.wrap{background:var(--bg);padding-left:22px;padding-right:22px}
     <div class="days" id="wave-days" style="margin:12px 0 0"></div>
   </div>
 <section id="month-hist" style="margin-top:22px">
-  <h2 id="mh-title">This month in past years</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <h2 id="mh-title" style="margin:0">This month in past years</h2>
+    <label class="small mute">Month <select id="mh-month" aria-label="Month to show"></select></label>
+  </div>
   <p class="mute small" id="mh-note"></p>
   <div class="legend" id="mh-legend"></div>
   <div class="chart" id="mh-chart" style="height:250px"></div>
@@ -584,35 +587,49 @@ function weekBlurb(S,R){
 const tideWord=(v,i)=>({high:"high",low:"low",flood:"flooding (rising)",ebb:"ebbing (falling)"})[tideStates(v).st[i]]||"–";
 /* ---------- this month in past years ---------- */
 const mhCache={};
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+// Past-year hourly wind for one calendar month, one request per year, cached.
+function monthData(spot,M,years){
+  const key=spot.name+"|"+M+"|"+years.join(",");
+  if(!mhCache[key])mhCache[key]=Promise.all(years.map(y=>{const mm=String(M).padStart(2,"0"),last=new Date(Date.UTC(y,M,0)).getUTCDate();
+    return getJSON(`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&start_date=${y}-${mm}-01&end_date=${y}-${mm}-${last}&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=auto`)})).catch(e=>{delete mhCache[key];throw e});
+  return mhCache[key];
+}
+const pastYears=(M,Ycur,Mcur)=>{const ys=[];for(let y=2022;y<Ycur;y++)ys.push(y);if(M<Mcur)ys.push(Ycur);return ys};
+// "This week in past years" sentence for Week At A Glance (always the forecast's own month).
+async function weekHist(S,spot,R){
+  const ym=S.days[0].date.slice(0,7),Ycur=+ym.slice(0,4),Mcur=+ym.slice(5,7),years=pastYears(Mcur,Ycur,Mcur);
+  const fc={};S.days.forEach(D=>{if(D.date.startsWith(ym))fc[+D.date.slice(8,10)]=D.cons});const wk=Object.keys(fc).map(Number);
+  if(wk.length<3||!years.length)return;
+  let res;try{res=await monthData(spot,Mcur,years)}catch(e){return}
+  if(spot!==REGIONS[state.region].spots[state.spot]||!$("week-hist"))return;
+  const yr=res.map((r,yi)=>{const d={};r.hourly.time.forEach((t,i)=>{const dd=+t.slice(8,10),h=hr(t);if(!wk.includes(dd)||h<R.win[0]||h>=R.win[1])return;const v=r.hourly.wind_speed_10m[i];if(v!=null)(d[dd]=d[dd]||[]).push(v)});
+    const dm=Object.values(d).map(mean);return{y:years[yi],avg:mean(dm),good:dm.filter(v=>v>=13).length,n:dm.length}}).filter(x=>x.avg!=null);
+  if(!yr.length)return;
+  const hAvg=mean(yr.map(x=>x.avg)),fAvg=mean(wk.map(k=>fc[k])),diff=fAvg-hAvg,lo=yr.reduce((a,b)=>a.avg<b.avg?a:b),hi=yr.reduce((a,b)=>a.avg>b.avg?a:b);
+  const goodPer=mean(yr.map(x=>x.good/x.n*wk.length));
+  $("week-hist").innerHTML=`In previous years (${years[0]}–${years[years.length-1]}), these same dates averaged about <b>${r0(hAvg)} kn</b> in the session window, with roughly ${r0(goodPer)} of ${wk.length} days at 13 kn or more.${r0(hi.avg)!==r0(lo.avg)?` The windiest was ${hi.y} at ${r0(hi.avg)} kn and the calmest ${lo.y} at ${r0(lo.avg)} kn.`:""} This year's forecast is ${Math.abs(diff)<2?"right in line with that":`running about ${r0(Math.abs(diff))} kn ${diff>0?"windier":"lighter"} than usual`}.`;
+}
 async function renderMonthHist(S,spot,R){
-  const ym=S.days[0].date.slice(0,7),Y=+ym.slice(0,4),M=+ym.slice(5,7),dim=new Date(Date.UTC(Y,M,0)).getUTCDate();
-  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const years=[];for(let y=2022;y<Y;y++)years.push(y);
+  state.mhCtx={S,spot,R};
+  const ymCur=S.days[0].date.slice(0,7),Ycur=+ymCur.slice(0,4),Mcur=+ymCur.slice(5,7);
+  const M=state.mhMonth||Mcur,isCur=M===Mcur,years=pastYears(M,Ycur,Mcur),names=MONTHS;
+  const dim=new Date(Date.UTC(Ycur,M,0)).getUTCDate();
+  const sel=$("mh-month");sel.innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}" ${i+1===M?"selected":""}>${n}${i+1===Mcur?" (this month)":""}</option>`).join("");
   $("mh-title").textContent=`${names[M-1]} in past years`;
   $("mh-note").textContent="Loading past years…";$("mh-chart").innerHTML="";$("mh-legend").innerHTML="";
-  const key=spot.name+"|"+ym;
-  if(!mhCache[key])mhCache[key]=Promise.all(years.map(y=>{const mm=String(M).padStart(2,"0"),last=new Date(Date.UTC(y,M,0)).getUTCDate();
-    return getJSON(`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&start_date=${y}-${mm}-01&end_date=${y}-${mm}-${last}&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=auto`)}));
-  let res;try{res=await mhCache[key]}catch(e){delete mhCache[key];$("mh-note").textContent=`Past-year data didn't load (${e.message}).`;return}
-  if(spot!==REGIONS[state.region].spots[state.spot])return;
+  let res;try{res=await monthData(spot,M,years)}catch(e){$("mh-note").textContent=`Past-year data didn't load (${e.message}).`;return}
+  if(spot!==REGIONS[state.region].spots[state.spot]||M!==(state.mhMonth||Mcur))return;
   // session-window average for each day of the month, for each year
   const per=Array.from({length:31},()=>[]);
   res.forEach(r=>{const d={};r.hourly.time.forEach((t,i)=>{const h=hr(t);if(h<R.win[0]||h>=R.win[1])return;const v=r.hourly.wind_speed_10m[i];if(v==null)return;(d[t.slice(8,10)]=d[t.slice(8,10)]||[]).push(v)});
     Object.entries(d).forEach(([dd,v])=>per[+dd-1].push(mean(v)))});
   const bars=Array.from({length:dim},(_,k)=>({d:k+1,avg:mean(per[k]),lo:per[k].length?Math.min(...per[k]):null,hi:per[k].length?Math.max(...per[k]):null,n:per[k].length}));
-  const fc={};S.days.forEach(D=>{if(D.date.startsWith(ym))fc[+D.date.slice(8,10)]=D.cons});
-  // "this week" in past years: the forecast's dates that fall in this month
-  const wk=Object.keys(fc).map(Number);
-  if(wk.length>=3&&$("week-hist")){
-    const yr=res.map((r,yi)=>{const d={};r.hourly.time.forEach((t,i)=>{const dd=+t.slice(8,10),h=hr(t);if(!wk.includes(dd)||h<R.win[0]||h>=R.win[1])return;const v=r.hourly.wind_speed_10m[i];if(v!=null)(d[dd]=d[dd]||[]).push(v)});
-      const dm=Object.values(d).map(mean);return{y:years[yi],avg:mean(dm),good:dm.filter(v=>v>=13).length,n:dm.length}}).filter(x=>x.avg!=null);
-    if(yr.length){const hAvg=mean(yr.map(x=>x.avg)),fAvg=mean(wk.map(k=>fc[k])),diff=fAvg-hAvg,lo=yr.reduce((a,b)=>a.avg<b.avg?a:b),hi=yr.reduce((a,b)=>a.avg>b.avg?a:b);
-      const goodPer=mean(yr.map(x=>x.good/x.n*wk.length));
-      $("week-hist").innerHTML=`In previous years (${years[0]}–${years[years.length-1]}), these same dates averaged about <b>${r0(hAvg)} kn</b> in the session window, with roughly ${r0(goodPer)} of ${wk.length} days at 13 kn or more.${r0(hi.avg)!==r0(lo.avg)?` The windiest was ${hi.y} at ${r0(hi.avg)} kn and the calmest ${lo.y} at ${r0(lo.avg)} kn.`:""} This year's forecast is ${Math.abs(diff)<2?"right in line with that":`running about ${r0(Math.abs(diff))} kn ${diff>0?"windier":"lighter"} than usual`}.`}}
-  const today=+S.days[0].date.slice(8,10);
+  const fc={};if(isCur)S.days.forEach(D=>{if(D.date.startsWith(ymCur))fc[+D.date.slice(8,10)]=D.cons});
+  const today=isCur?+S.days[0].date.slice(8,10):-1;
   const all=bars.map(b=>b.avg).filter(x=>x!=null),monthAvg=mean(all);
-  $("mh-note").textContent=`Average wind during the session window (${hlabel(R.win[0])}–${hlabel(R.win[1])}) on each day of ${names[M-1]}, ${years[0]}–${years[years.length-1]}, from archived high-resolution model forecasts. Across the month that's about ${r0(monthAvg)} kn. White dots are this week's forecast. With only ${years.length} years, one windy or calm year moves a bar a lot, so read it as a rough pattern.`;
-  $("mh-legend").innerHTML=RATINGS.map((r,i)=>`<span><i style="background:${r[1]};height:8px"></i>${i===0?"Under 10 kn":typeof r[3]==="string"&&!r[3].startsWith("<")?r[3]:""}</span>`).join("")+`<span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>This week's forecast</span>`;
+  $("mh-note").textContent=`Average wind during the session window (${hlabel(R.win[0])}–${hlabel(R.win[1])}) on each day of ${names[M-1]}, ${years[0]}–${years[years.length-1]}, from archived high-resolution model forecasts. Across the month that's about ${r0(monthAvg)} kn.${isCur?" White dots are this week's forecast.":""} With only ${years.length} years, one windy or calm year moves a bar a lot, so read it as a rough pattern.`;
+  $("mh-legend").innerHTML=RATINGS.map((r,i)=>`<span><i style="background:${r[1]};height:8px"></i>${i===0?"Under 10 kn":typeof r[3]==="string"&&!r[3].startsWith("<")?r[3]:""}</span>`).join("")+(isCur?`<span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>This week's forecast</span>`:"");
   const el=$("mh-chart");
   el._draw=()=>{
     const W=el.clientWidth,H=el.clientHeight,L=34,Rp=8,T=12,B=26,n=bars.length;if(!W)return;
@@ -732,7 +749,7 @@ async function render(quiet){
   renderWaves(S,spot,inWin,R);
   renderSwell(S,spot,inWin,R);
   renderFriends(S,spot,R);
-  renderMonthHist(S,spot,R);
+  renderMonthHist(S,spot,R);weekHist(S,spot,R);
   renderWater(S,spot);
   renderOverview(data,R);
   $("hist").innerHTML=state.hist[spot.name]||"";
@@ -818,6 +835,7 @@ $("nav").onclick=e=>{const b=e.target.closest("button[data-r]");if(b)go(b.datase
 $("nav").onchange=e=>{const sel=e.target.closest("select[data-r]");if(sel)go(sel.dataset.r,+sel.value)};
 $("overview").onclick=e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;state.spot=+tr.dataset.i;render();window.scrollTo({top:0,behavior:"smooth"})};
 $("load-hist").onclick=loadHistory;
+$("mh-month").onchange=e=>{const c=state.mhCtx;state.mhMonth=+e.target.value;if(c)renderMonthHist(c.S,c.spot,c.R)};
 const refreshIfStale=()=>{const c=state.cache[state.region];if(!document.hidden&&c&&Date.now()-c.at>=MAXAGE&&Date.now()>=(c.retryAt||0)&&!$("main").classList.contains("busy"))render(true)};
 setInterval(refreshIfStale,60*1000);
 document.addEventListener("visibilitychange",refreshIfStale);
