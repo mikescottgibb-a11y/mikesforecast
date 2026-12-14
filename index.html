@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mike's Forecast: PNW and Baja wind</title>
+<title>Mike's Forecast: PNW, Baja and Maui wind</title>
 <meta name="claude:search" content="A windsports wind forecast dashboard for the Washington and Oregon coast, the Columbia River and La Ventana in Baja California Sur. It compares several weather models for each spot, shows pressure gradients, atmospheric stability, tides and currents, and flags days when the forecast may bust high or low. Similar to a kiteboarding or windsurfing forecast site.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b2c4d">
@@ -41,7 +41,7 @@ main.wrap{background:var(--bg);padding-left:22px;padding-right:22px}
 .brand{font-family:"Pacifico","Brush Script MT",cursive;font-weight:400;font-size:28px;line-height:1.05;margin-right:auto;display:flex;flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap;color:#ffffff;transform:rotate(-3deg);padding:2px 6px 6px 0}
 .brand span:last-child{margin-left:18px}
 
-.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1 1 640px}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:1 1 760px}
 @media(max-width:700px){.nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #install{background:var(--sky);color:#04223a;border-color:var(--sky);font-weight:700}
 .ios-tip{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#ffffff;color:#0b2238;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;display:flex;gap:12px;align-items:flex-start}
@@ -75,6 +75,10 @@ main.wrap{background:var(--bg);padding-left:22px;padding-right:22px}
   <p id="region-name" style="font-weight:700;color:var(--sky);margin:0">&nbsp;</p>
   <h1 id="headline">Reading the wind…</h1>
   <div class="meta mute" id="meta"></div>
+  <div class="nowbar" id="now" hidden>
+    <span class="now-lbl">Right now</span><span class="now-big" id="now-big">…</span><span id="now-text"></span>
+    <span class="now-note">Based on publicly available data from the nearest weather station, not the beach itself.</span>
+  </div>
   <div class="week" id="today">
     <h2>Today At A Glance</h2>
     <p id="today-text"></p>
@@ -248,6 +252,38 @@ th{color:var(--mute);font-weight:600}
 </section>
 
 <style>
+#shark-map{height:440px;border-radius:12px;border:1px solid var(--line);background:#0b2a47}
+.shark-ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0;font-size:14px}
+.shark-ctl label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.shark-ctl input{width:18px;height:18px;accent-color:var(--sky)}
+.shark-ctl i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.shark-gate{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);margin:10px 0}
+.shark-gate[hidden]{display:none}
+.shark-gate button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:var(--sky);color:#0b2238;cursor:pointer;flex:none}
+.shark-gate p{margin:0;flex:1 1 320px;font-size:14px;line-height:1.5}
+.nowbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:14px 0 0;padding:8px 14px;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:10px;font-size:14px}
+.nowbar[hidden]{display:none}
+.now-lbl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--sky)}
+.now-big{font-size:18px;font-weight:800;white-space:nowrap}
+.now-big small{font-size:13px;font-weight:600;margin-left:3px}
+.now-note{flex-basis:100%;font-size:12px;opacity:.7}
+.leaflet-container{font:13px/1.4 "Hanken Grotesk",system-ui,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0a2a49;color:#f3f8fc}
+.leaflet-tooltip.spot-tip{background:#ffffff;color:#0b2238;border:0;font-weight:700;box-shadow:none}
+</style>
+<section id="sharks" hidden>
+  <h2>Shark sightings around Maui</h2>
+  <div class="shark-gate" id="shark-gate"><button type="button" id="shark-open">Show shark sightings</button><p>Sharks are an important part of Maui's ocean ecosystem, keeping reefs and fish populations healthy. By opening this map you acknowledge that the ocean is their home and we are visitors in it.</p></div>
+  <div id="shark-body" hidden>
+  <p class="mute small" id="shark-note">Public sighting records near Maui (mostly divers, snorkelers and reef surveys), with your spots marked in white. This is not live tracking.</p>
+  <div class="shark-ctl" id="shark-species"></div>
+  <div class="shark-ctl"><label>Show <select id="shark-since" aria-label="Time range"><option value="0">All years</option><option value="10" selected>Last 10 years</option><option value="5">Last 5 years</option></select></label><span class="mute" id="shark-count"></span></div>
+  <div id="shark-map" role="img" aria-label="Map of shark sightings around Maui"></div>
+  <p class="small mute" id="shark-src" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<style>
 footer{border-top:1px solid var(--line);padding:14px 0 28px;color:var(--mute)}
 footer p{margin:0}footer a{color:var(--mute)}
 </style>
@@ -300,7 +336,7 @@ const REGIONS={
   {name:"Rufus",group:"East Gorge",lat:45.694,lon:-120.740,sea:false},
   {name:"3 Mile Canyon",group:"Columbia Basin",lat:45.795,lon:-119.950,sea:false}],
   grads:[["Astoria − Portland","AST","PDX","+ means westerly push up the lower river"],["Portland − The Dalles","PDX","DLS","+ means westerly through the Gorge (iWindsurf's key gradient)"],["The Dalles − Pasco","DLS","PSC","+ means westerly into the Columbia Basin"]]},
- lv:{name:"BCS",nbm:false,win:[10,17],swell:"wind",fetchKm:80,fetchFrom:[315,60],
+ lv:{noNow:true,name:"BCS",nbm:false,win:[10,17],swell:"wind",fetchKm:80,fetchFrom:[315,60],
   species:[["Humpback whale","Megaptera novaeangliae"],["Gray whale","Eschrichtius robustus"],["Blue whale","Balaenoptera musculus"],["Fin whale","Balaenoptera physalus"],["Sperm whale","Physeter macrocephalus"],["Orca","Orcinus orca"],["Whale shark","Rhincodon typus"]],spots:[
   {name:"Playa Central",group:"La Ventana",lat:24.050,lon:-109.990,sea:true,swellNote:"North wind swell runs along the beach here, side-shore.",landsAt:"South Beach"},
   {name:"South Beach",group:"La Ventana",lat:24.035,lon:-109.982,sea:true,swellNote:"North wind swell wraps in and lands here.",landsAt:"South Beach"},
@@ -308,8 +344,17 @@ const REGIONS={
   // East Cape: longer open water to the north than the Cerralvo Channel, so a longer fetch (rough starting value, tune later).
   {name:"Los Barriles",group:"East Cape",lat:23.682,lon:-109.700,sea:true,fetchKm:150,swellNote:"The El Norte blows side-shore down the East Cape here, with more open water to build swell than at La Ventana."}],
   grads:[["Four Corners − Cabo San Lucas","FCR","CSL","El Norte index: + means Great Basin high pushing north wind down the Sea of Cortez"],["Guaymas − La Paz","GYM","LAP","+ means local north-to-south gradient across the Gulf"]]}
+ ,mu:{name:"Maui",nbm:false,win:[11,18],centerFos:true,sharks:true,
+  species:[["Humpback whale","Megaptera novaeangliae"],["False killer whale","Pseudorca crassidens"],["Sperm whale","Physeter macrocephalus"],["Short-finned pilot whale","Globicephala macrorhynchus"]],spots:[
+  // North Shore, west to east, then the south shore.
+  {name:"Kanaha",group:"North Shore",lat:20.899,lon:-156.433,sea:true,tide:"1615680",tideName:"Kahului",note:"11 o'clock rule: no sailing or kiting before 11 am.",
+   shadow:{note:"Wind shadow: little to no wind when it's straight out of the east; fills in as the wind turns more north.",pts:[[30,1],[45,1],[80,.15],[110,.15],[130,1]]}},
+  {name:"The Banana Plantation",group:"North Shore",lat:20.908,lon:-156.427,sea:true,tide:"1615680",tideName:"Kahului",note:"Stable Road, Spreckelsville."},
+  {name:"Hookipa",group:"North Shore",lat:20.934,lon:-156.357,sea:true,tide:"1615680",tideName:"Kahului",note:"Surfers have it in the morning; sailing generally from around noon."},
+  {name:"Kihei",group:"South Shore",lat:20.760,lon:-156.460,sea:true,tide:"1615680",tideName:"Kahului (north shore; Kihei timing differs a little)",note:"Best when the wind is from the north: a flat-water escape from the north shore."}],
+  grads:[["North Pacific (30°N) − Kahului","NP30","OGG","+ means the North Pacific high is pushing trade winds; bigger = stronger trades"],["Lihue − Hilo","LIH","ITO","+ means pressure higher to the northwest; changes in this hint at trades shifting north or east"]]}
 };
-const PTS={UIL:[47.94,-124.55],OTH:[43.42,-124.25],HQM:[46.97,-123.94],SEA:[47.45,-122.31],CEC:[41.78,-124.24],ONP:[44.58,-124.06],EUG:[44.12,-123.22],AST:[46.16,-123.88],PDX:[45.59,-122.60],DLS:[45.62,-121.17],PSC:[46.26,-119.12],FCR:[36.99,-109.05],CSL:[22.89,-109.91],GYM:[27.92,-110.90],LAP:[24.07,-110.36]};
+const PTS={NP30:[30.0,-156.5],OGG:[20.90,-156.43],LIH:[21.98,-159.34],ITO:[19.72,-155.05],UIL:[47.94,-124.55],OTH:[43.42,-124.25],HQM:[46.97,-123.94],SEA:[47.45,-122.31],CEC:[41.78,-124.24],ONP:[44.58,-124.06],EUG:[44.12,-123.22],AST:[46.16,-123.88],PDX:[45.59,-122.60],DLS:[45.62,-121.17],PSC:[46.26,-119.12],FCR:[36.99,-109.05],CSL:[22.89,-109.91],GYM:[27.92,-110.90],LAP:[24.07,-110.36]};
 const PNW_SPECIES=[["Gray whale","Eschrichtius robustus"],["Humpback whale","Megaptera novaeangliae"],["Orca","Orcinus orca"],["Blue whale","Balaenoptera musculus"],["Minke whale","Balaenoptera acutorostrata"]];
 const GRAD_COLORS=["#8fd3ff","#ffd166","#7ee0b5"];
 
@@ -355,6 +400,7 @@ async function fetchRegion(key){
   const mu=seas.length?`${MARINE}?latitude=${seas.map(s=>s.lat).join(",")}&longitude=${seas.map(s=>s.lon).join(",")}&hourly=sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction,wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,wind_wave_height,wind_wave_period&timezone=auto&forecast_days=7&cell_selection=sea`:null;
   const [f,g,m]=await Promise.all([getJSON(fu),getJSON(gu).catch(e=>({err:e})),mu?getJSON(mu).catch(e=>({err:e})):null]);
   const spots=arr(f).map(r=>parseForecast(r));
+  spots.forEach((s,i)=>{const sh=R.spots[i].shadow;if(sh)applyShadow(s,sh)});
   let grads=null;
   if(g&&!g.err){const pr={};arr(g).forEach((r,i)=>pr[codes[i]]=r.hourly.pressure_msl);
     grads=R.grads.map(([name,a,b,note])=>({name,note,v:pr[a].map((x,i)=>x==null||pr[b][i]==null?null:x-pr[b][i])}));
@@ -365,6 +411,17 @@ async function fetchRegion(key){
   out.at=Date.now();state.cache[key]=out;return out;
 }
 
+/* Local terrain adjustment: scale wind by direction (pts = [degrees, factor], linear between). Estimated from local knowledge until per-spot calibration exists. */
+function shadowFactor(sh,d){
+  if(d==null)return 1;const p=sh.pts;if(d<=p[0][0]||d>=p[p.length-1][0])return 1;
+  for(let k=1;k<p.length;k++)if(d<=p[k][0]){const [a,fa]=p[k-1],[b,fb]=p[k];return fa+(fb-fa)*(d-a)/(b-a)}return 1;
+}
+function applyShadow(S,sh){
+  const n=S.time.length,f=S.dir.map(d=>shadowFactor(sh,d)),sc=a=>a&&a.forEach((x,i)=>{if(x!=null)a[i]=x*f[i]});
+  S.rawCons=S.cons.slice();S.shadowF=f;
+  [S.cons,S.gust,S.spread,S.nbm].forEach(sc);
+  Object.values(S.mods).forEach(o=>{if(o.wind_speed_10m!==S.nbm)sc(o.wind_speed_10m);sc(o.wind_gusts_10m)});
+}
 function parseForecast(r){
   const h=r.hourly,n=h.time.length,mods={};
   for(const [id] of [...MODELS,NBM]){const o={};let any=false;
@@ -517,7 +574,7 @@ function waveBars(el,S,inWin){
 const FLUKE="M46 92 L46 62 C40 52 26 44 4 42 C12 34 30 29 44 38 L50 44 L56 38 C70 29 88 34 96 42 C74 44 60 52 54 62 L54 92 Z";
 const fosCache={};
 // Sightings area is always centred on the spot itself, so nearby spots don't share one region-wide box.
-function fosBox(spot,R){return R.swell==="wind"?[spot.lat-0.5,spot.lat+0.5,spot.lon-0.5,spot.lon+0.5]:[spot.lat-0.6,spot.lat+0.6,spot.lon-0.9,spot.lon+0.25]}
+function fosBox(spot,R){return R.swell==="wind"||R.centerFos?[spot.lat-0.5,spot.lat+0.5,spot.lon-0.5,spot.lon+0.5]:[spot.lat-0.6,spot.lat+0.6,spot.lon-0.9,spot.lon+0.25]}
 async function loadFriends(spot,R){
   const key=R.name+"|"+spot.name;if(fosCache[key])return fosCache[key];
   const [la,lb,oa,ob]=fosBox(spot,R),list=R.species||PNW_SPECIES;
@@ -655,6 +712,96 @@ async function renderMonthHist(S,spot,R){
   ro.observe(el);el._draw();
 }
 
+
+/* ---------- sharks (Maui) ---------- */
+const SHARKS=[["Tiger shark","Galeocerdo cuvier","#ff5c8a"],["Galapagos shark","Carcharhinus galapagensis","#ffd166"],["Sandbar shark","Carcharhinus plumbeus","#7ee0b5"],["Gray reef shark","Carcharhinus amblyrhynchos","#c3a6ff"],["Whitetip reef shark","Triaenodon obesus","#8fd3ff"],["Blacktip reef shark","Carcharhinus melanopterus","#ff9a3c"],["Scalloped hammerhead","Sphyrna lewini","#f3f8fc"],["Great white shark","Carcharodon carcharias","#e0563f"]];
+const MAUI_BOX=[20.45,21.20,-156.80,-155.95];
+const sharkState={on:new Set(SHARKS.map(x=>x[0])),since:10,map:null,layer:null,data:null};
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(loadLeaflet.p)return loadLeaflet.p;
+  loadLeaflet.p=new Promise((res,rej)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
+    const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=()=>res();sc.onerror=()=>{loadLeaflet.p=null;rej(new Error("map library didn't load"))};document.head.appendChild(sc)});
+  return loadLeaflet.p;
+}
+function loadSharks(){
+  if(sharkState.data)return sharkState.data;
+  const [la,lb,oa,ob]=MAUI_BOX;
+  sharkState.data=Promise.all(SHARKS.map(async([name,sci,color])=>{
+    const r=await getJSON(`https://api.gbif.org/v1/occurrence/search?scientificName=${encodeURIComponent(sci)}&hasCoordinate=true&hasGeospatialIssue=false&decimalLatitude=${la},${lb}&decimalLongitude=${oa},${ob}&limit=300`);
+    return (r.results||[]).filter(o=>o.decimalLatitude!=null&&o.decimalLongitude!=null).map(o=>({name,color,lat:+o.decimalLatitude,lon:+o.decimalLongitude,
+      date:(o.eventDate||"").slice(0,10)||(o.year?String(o.year):"date unknown"),year:o.year||null,
+      tagged:o.basisOfRecord==="MACHINE_OBSERVATION",src:String(o.datasetName||o.institutionCode||"GBIF"),key:o.key}));
+  })).then(a=>a.flat()).catch(e=>{sharkState.data=null;throw e});
+  return sharkState.data;
+}
+function drawSharks(){
+  const st=sharkState;if(!st.map||!st.all)return;
+  const now=new Date().getFullYear(),min=st.since?now-st.since:0;
+  const pts=st.all.filter(p=>st.on.has(p.name)&&(!min||(p.year&&p.year>=min)));
+  st.layer.clearLayers();
+  pts.forEach(p=>{L.circleMarker([p.lat,p.lon],{radius:p.tagged?6:5,color:p.tagged?"#ffffff":p.color,weight:p.tagged?2:1,fillColor:p.color,fillOpacity:.8,dashArray:p.tagged?"2 2":null})
+    .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.date)}${p.tagged?"<br>Tagged / instrument record":""}<br><span style="color:#9fbad1">${esc(p.src)}</span><br><a href="https://www.gbif.org/occurrence/${encodeURIComponent(p.key)}" target="_blank" rel="noopener">Record</a>`).addTo(st.layer)});
+  const tagged=pts.filter(p=>p.tagged).length;
+  $("shark-count").textContent=`${pts.length} record${pts.length===1?"":"s"} shown${tagged?`, ${tagged} from tags or instruments (white dashed ring)`:""}`;
+  const counts={};st.all.forEach(p=>{if(!min||(p.year&&p.year>=min))counts[p.name]=(counts[p.name]||0)+1});
+  $("shark-species").querySelectorAll("[data-n]").forEach(el=>el.textContent=counts[el.dataset.n]||0);
+}
+async function renderSharks(spot,R){
+  const sec=$("sharks");if(!R.sharks){sec.hidden=true;return}
+  sec.hidden=false;sharkState.spot=spot;
+  $("shark-gate").hidden=!!sharkState.opened;$("shark-body").hidden=!sharkState.opened;
+  if(!sharkState.opened)return;
+  $("shark-species").innerHTML=SHARKS.map(([n,,c])=>`<label><input type="checkbox" data-s="${esc(n)}" ${sharkState.on.has(n)?"checked":""}><i style="background:${c}"></i><span>${esc(n)} (<span data-n="${esc(n)}">…</span>)</span></label>`).join("");
+  $("shark-src").innerHTML='Sightings: public records via <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> (iNaturalist, surveys, museum and research datasets). They show where people reported sharks, not where sharks are now, and they cluster where people swim, dive and fish. Live tagged tiger sharks: University of Hawaiʻi <a href="https://www.pacioos.hawaii.edu/projects/sharks/" target="_blank" rel="noopener">Hawaiʻi Tiger Shark Tracking</a>. Shark bites are rare; see the State of Hawaiʻi <a href="https://dlnr.hawaii.gov/sharks/" target="_blank" rel="noopener">Hawaiʻi Sharks</a> site for incidents and safety tips. Map © OpenStreetMap contributors © CARTO.';
+  try{await loadLeaflet()}catch(e){$("shark-map").textContent="The map couldn't load ("+e.message+").";return}
+  if(!sharkState.map){
+    sharkState.map=L.map("shark-map",{scrollWheelZoom:false}).setView([20.82,-156.33],10);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:16,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO"}).addTo(sharkState.map);
+    sharkState.layer=L.layerGroup().addTo(sharkState.map);
+    sharkState.spots=L.layerGroup().addTo(sharkState.map);
+  }
+  setTimeout(()=>sharkState.map.invalidateSize(),50);
+  sharkState.spots.clearLayers();
+  R.spots.forEach(sp=>L.circleMarker([sp.lat,sp.lon],{radius:sp===spot?8:6,color:"#0b2238",weight:2,fillColor:"#ffffff",fillOpacity:1}).bindTooltip(sp.name,{permanent:true,direction:"right",className:"spot-tip",offset:[8,0]}).addTo(sharkState.spots));
+  $("shark-count").textContent="Loading records…";
+  try{sharkState.all=await loadSharks()}catch(e){$("shark-count").textContent="Sighting records didn't load ("+e.message+").";return}
+  if(REGIONS[state.region]!==R)return;
+  drawSharks();
+}
+
+/* ---------- right now (NWS observations, US only) ---------- */
+const NOW_TTL=10*60*1000,nowCache={};
+const toKn=(q)=>{if(!q||q.value==null)return null;const u=q.unitCode||"";return u.includes("km_h")?q.value/1.852:u.includes("m_s")?q.value*1.94384:u.includes("kn")?q.value:q.value/1.852};
+function distKm(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+async function fetchNow(spot){
+  const k=spot.lat+","+spot.lon,c=nowCache[k];if(c&&Date.now()-c.at<NOW_TTL)return c;
+  const pt=await getJSON(`https://api.weather.gov/points/${spot.lat.toFixed(4)},${spot.lon.toFixed(4)}`);
+  const st=await getJSON(pt.properties.observationStations);
+  const list=(st.features||[]).map(f=>({id:f.properties.stationIdentifier,name:f.properties.name,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}))
+    .map(x=>({...x,km:distKm(spot.lat,spot.lon,x.lat,x.lon)})).filter(x=>x.km<=40).sort((a,b)=>a.km-b.km).slice(0,3);
+  for(const x of list){
+    try{const obs=(await getJSON(`https://api.weather.gov/stations/${x.id}/observations?limit=8`)).features||[];
+      for(const f of obs){const o=f.properties,kn=toKn(o.windSpeed),age=Date.now()-new Date(o.timestamp).getTime();
+        if(!(age<2*3600*1000))break;if(kn==null)continue;
+        return nowCache[k]={at:Date.now(),st:x,kn,gust:toKn(o.windGust),dir:o.windDirection?.value??null,t:new Date(o.timestamp)}}
+    }catch(e){}
+  }
+  throw new Error("no recent reading nearby");
+}
+async function renderNow(S,spot,R){
+  const box=$("now");if(R.noNow){box.hidden=true;return}
+  box.hidden=false;$("now-big").textContent="…";$("now-text").textContent="checking the nearest station…";
+  let o;try{o=await fetchNow(spot)}catch(e){if(state.spot!==spot&&state.spotObj!==spot){}$("now-big").textContent="–";$("now-text").textContent="no recent public reading near this spot";return}
+  if(REGIONS[state.region]!==R)return;
+  const mins=Math.max(0,Math.round((Date.now()-o.t)/60000)),ago=mins<60?`${mins} min ago`:`${Math.round(mins/60)} h ago`;
+  const now=Date.now();let fi=-1,best=1e15;S.time.forEach((t,i)=>{const d=Math.abs(new Date(t+"Z").getTime()-S.off*1000-now);if(d<best){best=d;fi=i}});
+  const fc=fi>=0?(S.rawCons||S.cons)[fi]:null;
+  $("now-big").innerHTML=`${Math.round(o.kn)}<small>kn ${o.dir!=null?card(o.dir):""}</small>`;
+  $("now").style.borderLeftColor=windColor(o.kn)||"var(--sky)";
+  let cmp="";if(fc!=null){const d=o.kn-fc;cmp=` ${spot.shadow?"Unadjusted forecast":"Forecast"} ${Math.round(fc)} kn${Math.abs(d)<3?", on track.":`, reading ${Math.round(Math.abs(d))} kn ${d>0?"stronger":"lighter"}.`}`}
+  $("now-text").innerHTML=`${o.gust!=null?`Gusts ${Math.round(o.gust)} kn. `:""}${esc(o.st.name)}, ${(o.st.km*0.54).toFixed(o.st.km<18.5?1:0)} nm away, ${ago}.${cmp}${spot.shadow?" The station doesn't see this spot's wind shadow.":""}`;
+}
 /* ---------- charts ---------- */
 const ro=new ResizeObserver(es=>es.forEach(e=>e.target._draw&&e.target._draw()));
 function lineChart(el,o){
@@ -714,7 +861,7 @@ async function render(quiet){
   const best=S.days.slice().sort((a,b)=>(b.cons??0)-(a.cons??0))[0];
   $("region-name").textContent=R.name+(spot.group?" · "+spot.group:"");
   $("headline").textContent=best&&best.cons!=null?`${spot.name}: best window ${dlabel(best.date)}, ${r0(best.cons)} kn ${card(best.dir)}`:`${spot.name}: no forecast data`;
-  $("meta").innerHTML=`<span>${spot.lat.toFixed(3)}, ${spot.lon.toFixed(3)}</span><span>Updated ${new Date(data.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}, refreshes hourly</span><span>Session window ${hlabel(R.win[0])}–${hlabel(R.win[1])} local</span><span>Models: ${S.ids.map(id=>MODELS.find(m=>m[0]===id)[1]).join(", ")}${S.nbm?" + NOAA blend":""}</span>`;
+  $("meta").innerHTML=`<span>${spot.lat.toFixed(3)}, ${spot.lon.toFixed(3)}</span>${spot.note?`<span>${esc(spot.note)}</span>`:""}${spot.shadow?`<span>Adjusted for local wind shadow: ${esc(spot.shadow.note)} Forecast is scaled down when the wind is east (estimate, not yet calibrated); past-years history is not adjusted.</span>`:""}<span>Updated ${new Date(data.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}, refreshes hourly</span><span>Session window ${hlabel(R.win[0])}–${hlabel(R.win[1])} local</span><span>Models: ${S.ids.map(id=>MODELS.find(m=>m[0]===id)[1]).join(", ")}${S.nbm?" + NOAA blend":""}</span>`;
   const inWin=i=>{const h=hr(S.time[i]);return h>=R.win[0]&&h<R.win[1]};
   const yTop=Math.max(30,...S.gust.filter(x=>x!=null))+4;
   const marks=[];S.time.forEach((t,i)=>{const h=hr(t);if(inWin(i)&&(h-R.win[0])%3===0)marks.push({s:0,i})});
@@ -734,6 +881,7 @@ async function render(quiet){
   lineChart($("model-chart"),{hourTicks:true,time:S.time,series:mser,yMin:0,yMax:Math.max(30,...S.gust.filter(x=>x!=null))+2,unit:" kn",shade:inWin,label:"Hourly wind by model",
     refs:[{v:12,c:"#2a9d78"},{v:18,c:"#d9a92b"},{v:25,c:"#e0563f"}],extra:i=>`<br>Direction ${card(S.dir[i])} · spread ${r0(S.spread[i])} kn`});
 
+  renderNow(S,spot,R);
   $("today-text").innerHTML=todayBlurb(S,R,spot);$("today").style.borderLeftColor=windColor(S.days[0]?.cons)||"var(--sky)";
   $("week-text").innerHTML=weekBlurb(S,R)+' <span id="week-hist"></span>';
   $("days").innerHTML=S.days.slice(0,5).map(D=>{const rt=rating(D.cons);return`<div class="day">${rt?`<div class="band" style="background:${rt[1]};color:${rt[2]}">${rt[3]}</div>`:""}<div class="mute small">${dlabel(D.date)}</div>
@@ -753,6 +901,7 @@ async function render(quiet){
   renderSwell(S,spot,inWin,R);
   renderFriends(S,spot,R);
   renderMonthHist(S,spot,R);weekHist(S,spot,R);
+  renderSharks(spot,R);
   renderWater(S,spot);
   renderOverview(data,R);
   $("hist").innerHTML=state.hist[spot.name]||"";
@@ -838,6 +987,9 @@ $("nav").onclick=e=>{const b=e.target.closest("button[data-r]");if(b)go(b.datase
 $("nav").onchange=e=>{const sel=e.target.closest("select[data-r]");if(sel)go(sel.dataset.r,+sel.value)};
 $("overview").onclick=e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;state.spot=+tr.dataset.i;render();window.scrollTo({top:0,behavior:"smooth"})};
 $("load-hist").onclick=loadHistory;
+$("shark-species").onchange=e=>{const c=e.target.closest("input[data-s]");if(!c)return;c.checked?sharkState.on.add(c.dataset.s):sharkState.on.delete(c.dataset.s);drawSharks()};
+$("shark-open").onclick=()=>{sharkState.opened=true;renderSharks(sharkState.spot,REGIONS[state.region])};
+$("shark-since").onchange=e=>{sharkState.since=+e.target.value;drawSharks()};
 $("mh-month").onchange=e=>{const c=state.mhCtx;state.mhMonth=+e.target.value;if(c)renderMonthHist(c.S,c.spot,c.R)};
 const refreshIfStale=()=>{const c=state.cache[state.region];if(!document.hidden&&c&&Date.now()-c.at>=MAXAGE&&Date.now()>=(c.retryAt||0)&&!$("main").classList.contains("busy"))render(true)};
 setInterval(refreshIfStale,60*1000);
