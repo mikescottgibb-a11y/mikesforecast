@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mike's Forecast: PNW and La Ventana wind</title>
+<title>Mike's Forecast: PNW and Baja wind</title>
 <meta name="claude:search" content="A windsports wind forecast dashboard for the Washington and Oregon coast, the Columbia River and La Ventana in Baja California Sur. It compares several weather models for each spot, shows pressure gradients, atmospheric stability, tides and currents, and flags days when the forecast may bust high or low. Similar to a kiteboarding or windsurfing forecast site.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b2c4d">
@@ -300,11 +300,13 @@ const REGIONS={
   {name:"Rufus",group:"East Gorge",lat:45.694,lon:-120.740,sea:false},
   {name:"3 Mile Canyon",group:"Columbia Basin",lat:45.795,lon:-119.950,sea:false}],
   grads:[["Astoria − Portland","AST","PDX","+ means westerly push up the lower river"],["Portland − The Dalles","PDX","DLS","+ means westerly through the Gorge (iWindsurf's key gradient)"],["The Dalles − Pasco","DLS","PSC","+ means westerly into the Columbia Basin"]]},
- lv:{name:"La Ventana",nbm:false,win:[10,17],swell:"wind",fetchKm:80,fetchFrom:[315,60],
-  bbox:[23.4,25.2,-110.8,-109.3],species:[["Humpback whale","Megaptera novaeangliae"],["Gray whale","Eschrichtius robustus"],["Blue whale","Balaenoptera musculus"],["Fin whale","Balaenoptera physalus"],["Sperm whale","Physeter macrocephalus"],["Orca","Orcinus orca"],["Whale shark","Rhincodon typus"]],spots:[
-  {name:"Playa Central",lat:24.050,lon:-109.990,sea:true,swellNote:"North wind swell runs along the beach here, side-shore."},
-  {name:"South Beach",lat:24.035,lon:-109.982,sea:true,swellNote:"North wind swell wraps in and lands here."},
-  {name:"La Tuna",lat:24.020,lon:-109.975,sea:true}],
+ lv:{name:"BCS",nbm:false,win:[10,17],swell:"wind",fetchKm:80,fetchFrom:[315,60],
+  species:[["Humpback whale","Megaptera novaeangliae"],["Gray whale","Eschrichtius robustus"],["Blue whale","Balaenoptera musculus"],["Fin whale","Balaenoptera physalus"],["Sperm whale","Physeter macrocephalus"],["Orca","Orcinus orca"],["Whale shark","Rhincodon typus"]],spots:[
+  {name:"Playa Central",group:"La Ventana",lat:24.050,lon:-109.990,sea:true,swellNote:"North wind swell runs along the beach here, side-shore.",landsAt:"South Beach"},
+  {name:"South Beach",group:"La Ventana",lat:24.035,lon:-109.982,sea:true,swellNote:"North wind swell wraps in and lands here.",landsAt:"South Beach"},
+  {name:"La Tuna",group:"La Ventana",lat:24.020,lon:-109.975,sea:true,landsAt:"South Beach"},
+  // East Cape: longer open water to the north than the Cerralvo Channel, so a longer fetch (rough starting value, tune later).
+  {name:"Los Barriles",group:"East Cape",lat:23.682,lon:-109.700,sea:true,fetchKm:150,swellNote:"The El Norte blows side-shore down the East Cape here, with more open water to build swell than at La Ventana."}],
   grads:[["Four Corners − Cabo San Lucas","FCR","CSL","El Norte index: + means Great Basin high pushing north wind down the Sea of Cortez"],["Guaymas − La Paz","GYM","LAP","+ means local north-to-south gradient across the Gulf"]]}
 };
 const PTS={UIL:[47.94,-124.55],OTH:[43.42,-124.25],HQM:[46.97,-123.94],SEA:[47.45,-122.31],CEC:[41.78,-124.24],ONP:[44.58,-124.06],EUG:[44.12,-123.22],AST:[46.16,-123.88],PDX:[45.59,-122.60],DLS:[45.62,-121.17],PSC:[46.26,-119.12],FCR:[36.99,-109.05],CSL:[22.89,-109.91],GYM:[27.92,-110.90],LAP:[24.07,-110.36]};
@@ -399,7 +401,7 @@ function summarize(S,R,spot){
       D.curMax=cur.length?Math.max(...cur):null;D.opp=opp;
       const mv=k=>mean(mi.map(j=>S.marine[k]?.[j]));D.swell=mv("swell_wave_height");D.swellP=mv("swell_wave_period");D.swellDir=vecDir(mi.map(j=>S.marine.swell_wave_direction?.[j]));
       D.sec=mv("secondary_swell_wave_height");D.secP=mv("secondary_swell_wave_period");D.chop=mv("wind_wave_height");D.surf=surf(D.swell,D.swellP)}
-    if(R.swell==="wind"){const est=ix.map(i=>fetchSwell(S.cons[i],S.dir[i],R)).filter(Boolean);D.ws=est.length?mean(est.map(e=>e[0])):0;D.wsP=est.length?mean(est.map(e=>e[1])):null;D.wsHrs=est.length}
+    if(R.swell==="wind"){const est=ix.map(i=>fetchSwell(S.cons[i],S.dir[i],{...R,fetchKm:spot.fetchKm||R.fetchKm})).filter(Boolean);D.ws=est.length?mean(est.map(e=>e[0])):0;D.wsP=est.length?mean(est.map(e=>e[1])):null;D.wsHrs=est.length}
     if(S.waves){const w=ix.map(i=>S.waves[i]).filter(Boolean);D.wave=w.length?mean(w.map(x=>x.h)):null;D.waveP=mean(w.map(x=>x.p))}
     D.flags=flags(D,spot);return D});
 }
@@ -447,12 +449,12 @@ function fetchSwell(kn,dir,R){
 function renderWindSwell(S,spot,inWin,R){
   const M=S.marine;$("swell-wrap").hidden=false;
   const at=k=>S.time.map(t=>{const j=M?M.time.indexOf(t):-1;return j<0||M[k]?.[j]==null?null:M[k][j]});
-  const est=S.time.map((t,i)=>fetchSwell(S.cons[i],S.dir[i],R));
+  const est=S.time.map((t,i)=>fetchSwell(S.cons[i],S.dir[i],{...R,fetchKm:spot.fetchKm||R.fetchKm}));
   const ser=[{name:"North wind swell, from forecast wind (ft)",color:"#8fd3ff",values:est.map(e=>e?ft(e[0]):0),w:2.5},
     {name:"Modelled wind waves (ft)",color:"#ffd166",values:at("wind_wave_height").map(ft),w:1.5},
     {name:"Groundswell (ft)",color:"#c3a6ff",values:at("swell_wave_height").map(ft),w:1.2,op:.7}];
   legend("swell-legend",ser.map(s=>[s.name,s.color]));
-  $("swell-note").textContent=`In La Ventana the waves are mostly wind swell built by the El Norte over about ${R.fetchKm} km of open water to the north. It runs down the beach and lands at South Beach. The blue line estimates it from the forecast wind (north to northeast only). The yellow line is the marine model, which is coarse in the channel. ${spot.swellNote||""}`;
+  $("swell-note").textContent=`At ${spot.name} the waves are mostly wind swell built by the El Norte over about ${spot.fetchKm||R.fetchKm} km of open water to the north.${spot.landsAt?` It runs down the beach and lands at ${spot.landsAt}.`:""} The blue line estimates it from the forecast wind (north to northeast only). The yellow line is the marine model, which is coarse in the channel. ${spot.swellNote||""}`;
   lineChart($("swell-chart"),{hourTicks:true,time:S.time,series:ser,yMin:0,fmt:r1,unit:" ft",shade:inWin,label:"Wind swell",
     extra:i=>est[i]?`<br>Wind swell period about ${r0(est[i][1])} s`:"<br>Wind not from the north"});
 }
@@ -463,7 +465,7 @@ function waveSeries(S,spot,R){
   const at=k=>S.time.map(t=>{const j=M.time.indexOf(t);return j<0||M[k]?.[j]==null?null:M[k][j]});
   const sw=at("swell_wave_height"),sp=at("swell_wave_period"),ww=at("wind_wave_height"),wp=at("wind_wave_period");
   return S.time.map((t,i)=>{
-    if(R.swell==="wind"){const e=fetchSwell(S.cons[i],S.dir[i],R),m=ww[i]??0;
+    if(R.swell==="wind"){const e=fetchSwell(S.cons[i],S.dir[i],{...R,fetchKm:spot.fetchKm||R.fetchKm}),m=ww[i]??0;
       let h=Math.max(e?e[0]:0,m),p=e&&e[0]>=m?e[1]:wp[i];
       if(sw[i]!=null&&sw[i]>h){h=sw[i];p=sp[i]}
       return{h:ft(h),p:h>0?p:null}}
@@ -475,7 +477,7 @@ const waveRange=h=>h==null?"–":h<1?"under 1 ft":`${Math.max(1,Math.round(h*0.8
 function renderWaves(S,spot,inWin,R){
   const w=$("wave-wrap");if(!S.waves){w.hidden=true;return}w.hidden=false;
   $("wave-note").textContent=R.swell==="wind"
-    ?"Approximate wave height and how many seconds apart the waves come, during the session window. Here it's mostly El Norte wind swell running down the beach and landing at South Beach. Full detail is further down."
+    ?`Approximate wave height and how many seconds apart the waves come, during the session window. Here it's mostly El Norte wind swell${spot.landsAt?`, running down the beach and landing at ${spot.landsAt}`:" running down the coast"}. Full detail is further down.`
     :"Approximate wave height at an exposed beach and how many seconds apart the waves come, during the session window. Longer gaps mean cleaner, more powerful waves. Full swell detail is further down.";
   $("wave-days").innerHTML=S.days.slice(0,5).map(D=>`<div class="day" style="border-top:4px solid ${waveColor(D.wave)}"><div class="mute small">${dlabel(D.date)}</div><b style="font-size:26px">${waveRange(D.wave)}</b><div class="rng">${D.waveP?`a wave every ~${r0(D.waveP)} s<br>${feel(D.waveP)}`:"flat"}</div></div>`).join("");
   legend("wave-legend",WAVE_BANDS.map(b=>[b[2],b[1]]));
@@ -514,7 +516,8 @@ function waveBars(el,S,inWin){
 /* ---------- Friends of the Sea ---------- */
 const FLUKE="M46 92 L46 62 C40 52 26 44 4 42 C12 34 30 29 44 38 L50 44 L56 38 C70 29 88 34 96 42 C74 44 60 52 54 62 L54 92 Z";
 const fosCache={};
-function fosBox(spot,R){return R.bbox||[spot.lat-0.6,spot.lat+0.6,spot.lon-0.9,spot.lon+0.25]}
+// Sightings area is always centred on the spot itself, so nearby spots don't share one region-wide box.
+function fosBox(spot,R){return R.swell==="wind"?[spot.lat-0.5,spot.lat+0.5,spot.lon-0.5,spot.lon+0.5]:[spot.lat-0.6,spot.lat+0.6,spot.lon-0.9,spot.lon+0.25]}
 async function loadFriends(spot,R){
   const key=R.name+"|"+spot.name;if(fosCache[key])return fosCache[key];
   const [la,lb,oa,ob]=fosBox(spot,R),list=R.species||PNW_SPECIES;
