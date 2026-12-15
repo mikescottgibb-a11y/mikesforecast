@@ -13,10 +13,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python forecast_log.py
+      - run: python -u forecast_log.py
+        timeout-minutes: 30
       - run: |
           git config user.name "forecast-log-bot"
           git config user.email "forecast-log-bot@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "Forecast log $(date -u +%F)"
+          git pull --rebase
           git push
