@@ -7,7 +7,7 @@ for the previous local day:
   - what the nearest public weather station measured (NWS for US spots, airport
     METARs for BCS)
 It also logs pressure and temperature at a few context stations (Portland, Troutdale,
-The Dalles, Kahului) so gradient rules can be tuned later.
+The Dalles, Pasco, Kahului) so gradient rules can be tuned later.
 
 Output (appended, one run per day):
   data/forecast_log.csv   one row per spot per hour
@@ -29,7 +29,7 @@ TZ = {"wa": "America/Los_Angeles", "or": "America/Los_Angeles", "cr": "America/L
 # BCS has no NWS coverage: use airport METARs (far away and inland, so a rough proxy).
 METAR_FOR = {"Los Barriles": "MMSD"}
 METAR_DEFAULT = "MMLP"
-CONTEXT = ["KPDX", "KTTD", "K4S2", "KDLS", "KAST", "PHOG"]
+CONTEXT = ["KPDX", "KTTD", "K4S2", "KDLS", "KPSC", "KAST", "PHOG"]
 MAX_KM = 60
 
 
@@ -37,7 +37,7 @@ def get(url, tries=3):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 return json.loads(r.read().decode())
         except Exception as e:  # noqa: BLE001
             if i == tries - 1:
