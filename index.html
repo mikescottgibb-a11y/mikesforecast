@@ -84,17 +84,23 @@ main.wrap{background:var(--bg);padding-left:22px;padding-right:22px}
     <span class="now-note">Early estimate from 3 summers of Rufus data: watches the Portland–The Dalles pressure push, its 3-hour trend, Yakima's wind and nearby thunderstorms. A guide, not a guarantee.</span>
   </div>
   <div class="week" id="today">
-    <h2>Today At A Glance</h2>
+    <h2 class="glance-h">Today At A Glance <span class="rtag" id="today-tag" hidden></span></h2>
     <p id="today-text"></p>
   </div>
   <div class="week" id="week">
-    <h2>Week At A Glance</h2>
+    <h2>This Week's Best Bet</h2>
     <p id="week-text"></p>
   </div>
   <div id="outlook" style="margin:18px 0 26px">
-    <h2>Session Outlook</h2>
+    <h2>Week At A Glance</h2>
     <p class="mute">Average wind across the session window each day, the range between models, and what could make the forecast miss.</p>
     <div class="days" id="days"></div>
+    <div class="scale" id="scale" aria-label="Rating scale"></div>
+    <details class="ext" id="ext">
+      <summary>Extended forecast: days 6–10</summary>
+      <p class="mute small">The further out a forecast goes, the less we can trust it. Treat these days as a rough trend: ratings can change by a whole band, and timing shifts. Confidence below is based on how much the models disagree. Some models stop around day 8, so fewer models feed the last days.</p>
+      <div class="days" id="ext-days"><p class="mute">Loading…</p></div>
+    </details>
   </div>
   <div class="legend" id="wind-legend"></div>
   <div class="chart" id="wind-chart" style="height:320px"></div>
@@ -265,6 +271,21 @@ th{color:var(--mute);font-weight:600}
 .shark-gate[hidden]{display:none}
 .shark-gate button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:var(--sky);color:#0b2238;cursor:pointer;flex:none}
 .shark-gate p{margin:0;flex:1 1 320px;font-size:14px;line-height:1.5}
+.ext{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ext summary{cursor:pointer;font-weight:700;font-size:16px;list-style-position:inside}
+.ext .day{opacity:.95}
+.conf{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:6px}
+.glance-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rtag{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;padding:4px 12px;border-radius:8px;line-height:1.3}
+.rtag svg{width:18px;height:18px}
+.rtag[hidden]{display:none}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+.scale>div{border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35}
+.scale b{display:flex;align-items:center;gap:6px;font-size:14px}
+.scale b svg{width:18px;height:18px}
+.scale span{display:block;font-weight:700;opacity:.85}
+@media(max-width:760px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nowbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:14px 0 0;padding:8px 14px;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:10px;font-size:14px}
 .nowbar[hidden]{display:none}
 .now-lbl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--sky)}
@@ -378,6 +399,8 @@ const vecDir=ds=>{let x=0,y=0,n=0;for(const d of ds){if(d==null)continue;x+=Math
 const FACE='<svg viewBox="0 0 24 24" aria-label="Not enough wind"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor"/><line x1="8" y1="15.5" x2="16" y2="15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const RATINGS=[[10,"#8796a5","#13212e",FACE],[13,"#3d8fe6","#ffffff","Foil"],[20,"#25b8a6","#04231f","Getting There"],[25,"#3cc95f","#062a12","It's On"],[30,"#148a3c","#ffffff","Solid"],[Infinity,"#ffd23f","#2a2000","Firing"]];
 const rating=k=>k==null?null:RATINGS.find(r=>k<r[0]);
+const SCALE_TEXT=["Not enough wind for most gear.","Light wind: foils and big gear.","Rideable on bigger kites and sails.","A good session for most riders.","Strong: time to size down.","Very strong: experienced riders, smallest gear."];
+function renderScale(){let lo=0;$("scale").innerHTML=RATINGS.map(([hi,bg,ink,label],i)=>{const range=hi===Infinity?`${lo}+ kn`:`${lo}–${hi} kn`;lo=hi;return `<div style="background:${bg};color:${ink}"><b>${label===FACE?FACE+"Too light":esc(label)}</b><span>${range}</span>${SCALE_TEXT[i]}</div>`}).join("")}
 const windColor=k=>k==null?"transparent":rating(k)[1];
 const inkFor=k=>k==null?"#f3f8fc":rating(k)[2];
 
@@ -629,7 +652,7 @@ function todayBlurb(S,R,spot){
   const dn=D.flags.filter(f=>f[0]!=="up").map(f=>f[1].toLowerCase()),up=D.flags.filter(f=>f[0]==="up").map(f=>f[1].toLowerCase());
   if(dn.length)t+=` Watch for: ${esc(dn.join(", "))}.`;
   if(up.length)t+=` Could blow harder than forecast (${esc(up.join(", "))}).`;
-  if(nowH!=null&&nowH>=R.win[1])t+=` See Week At A Glance for tomorrow.`;
+  if(nowH!=null&&nowH>=R.win[1])t+=` See the days below for tomorrow.`;
   return t;
 }
 function weekBlurb(S,R){
@@ -824,7 +847,7 @@ async function fetchShutdown(){
   let pts=0;const why=[];
   if(grad<=2.5){pts+=2;why.push(`Portland–The Dalles push is weak (${grad.toFixed(1)} hPa)`)}else if(grad<=3){pts+=1;why.push(`push is moderate (${grad.toFixed(1)} hPa)`)}else why.push(`push is solid (${grad.toFixed(1)} hPa)`);
   if(trend!=null){if(trend<=-0.7){pts+=2;why.push(`and falling fast (${trend.toFixed(1)} in 3 h)`)}else if(trend<=-0.4){pts+=1;why.push(`and easing (${trend.toFixed(1)} in 3 h)`)}else why.push(`and holding (${trend>=0?"+":""}${trend.toFixed(1)} in 3 h)`)}
-  if(yk){const nw=yk.dir!=null&&yk.dir>=270&&yk.dir<=360&&yk.kn>5;if(!nw){pts+=1;why.push(`Yakima is ${Math.round(yk.kn)} kn ${yk.kn>0?card(yk.dir):""}, not the usual northwest flow`.replace("  "," "))}else why.push(`Yakima northwest ${Math.round(yk.kn)} kn (supportive)`)}
+  if(yk){const nw=yk.dir!=null&&yk.dir>=270&&yk.dir<=360&&yk.kn>5;if(!nw){pts+=1;why.push(yk.kn<1?"Yakima is calm, not the usual northwest flow":`Yakima is ${Math.round(yk.kn)} kn ${card(yk.dir)}, not the usual northwest flow`)}else why.push(`Yakima northwest ${Math.round(yk.kn)} kn (supportive)`)}
   if(ts){pts+=2;why.push("thunderstorms reported nearby")}
   const hr=+new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",hour12:false});if(hr>=17)pts+=1;
   const level=pts>=5?"High":pts>=3?"Moderate":"Low";
@@ -838,6 +861,30 @@ async function renderShutdown(spot,R){
   if(REGIONS[state.region]!==R)return;
   $("sd-big").textContent=r.level;box.style.borderLeftColor=r.level==="High"?"#e0563f":r.level==="Moderate"?"#ffd166":"#7ee0b5";
   $("sd-text").textContent=(r.level==="High"?"Wind likely to shut down in the next 1–3 hours if it's blowing now. ":r.level==="Moderate"?"Some signs the wind could quit in the next 1–3 hours. ":"No shutdown signs right now. ")+r.why.join("; ")+".";
+}
+
+/* ---------- extended forecast, days 6-10 (fetched when opened) ---------- */
+const extCache={};
+async function renderExtended(spot,R){
+  const box=$("ext-days");if(!$("ext").open)return;
+  const key=spot.lat+","+spot.lon;let S=extCache[key];
+  if(!S||Date.now()-S.at>MAXAGE){box.innerHTML='<p class="mute">Loading…</p>';
+    try{const j=await getJSON(`${OM}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&models=${MODELS.map(m=>m[0]).join(",")}&wind_speed_unit=kn&timezone=auto&forecast_days=10`);
+      S=extCache[key]={at:Date.now(),j}}catch(e){box.innerHTML=`<p class="mute">The extended forecast didn't load (${esc(e.message)}).</p>`;return}}
+  if(REGIONS[state.region]!==R||R.spots[state.spot]!==spot)return;
+  const h=S.j.hourly,keys=MODELS.map(m=>m[0]),days=[...new Set(h.time.map(t=>t.slice(0,10)))].slice(5,10);
+  const sf=i=>{if(!spot.shadow)return 1;const ds=keys.map(k=>h["wind_direction_10m_"+k]?.[i]).filter(x=>x!=null);if(!ds.length)return 1;const d=(Math.atan2(ds.reduce((a,x)=>a+Math.sin(x*Math.PI/180),0),ds.reduce((a,x)=>a+Math.cos(x*Math.PI/180),0))*180/Math.PI+360)%360;return shadowFactor(spot.shadow,d)};
+  box.innerHTML=days.map((day,di)=>{
+    const ix=h.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(day)&&+t.slice(11,13)>=R.win[0]&&+t.slice(11,13)<R.win[1]).map(x=>x[1]);
+    const per=keys.map(k=>{const v=ix.map(i=>h["wind_speed_10m_"+k]?.[i]).filter(x=>x!=null).map((x,n)=>x*sf(ix[n]));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}).filter(x=>x!=null);
+    if(!per.length)return"";
+    const cons=per.reduce((a,b)=>a+b,0)/per.length,lo=Math.min(...per),hi=Math.max(...per),spread=hi-lo;
+    const gust=Math.max(...ix.map(i=>{const g=keys.map(k=>h["wind_gusts_10m_"+k]?.[i]).filter(x=>x!=null);return g.length?g.reduce((a,b)=>a+b,0)/g.length*sf(i):0}));
+    const ds=ix.flatMap(i=>keys.map(k=>h["wind_direction_10m_"+k]?.[i])).filter(x=>x!=null);
+    const dir=ds.length?(Math.atan2(ds.reduce((a,x)=>a+Math.sin(x*Math.PI/180),0),ds.reduce((a,x)=>a+Math.cos(x*Math.PI/180),0))*180/Math.PI+360)%360:null;
+    const conf=(spread<=4&&di<2&&per.length>=3)?["Fair confidence","#7ee0b5"]:(spread<=8&&per.length>=2&&di<5)?["Low confidence","#ffd166"]:["Very low confidence","#e0563f"];
+    const rt=rating(cons);
+    return`<div class="day">${rt?`<div class="band" style="background:${rt[1]};color:${rt[2]}">${rt[3]}</div>`:""}<div class="mute small">${dlabel(day)}</div><b>${r0(cons)}</b> kn ${card(dir)}<div class="rng">${per.length>1?`models ${r0(lo)}–${r0(hi)}`:"1 model"} · gust ${r0(gust)}</div><span class="conf" style="background:${conf[1]};color:#0b2238">${conf[0]}</span></div>`}).join("")||'<p class="mute">No extended forecast for this spot.</p>';
 }
 /* ---------- charts ---------- */
 const ro=new ResizeObserver(es=>es.forEach(e=>e.target._draw&&e.target._draw()));
@@ -877,6 +924,7 @@ const legend=(id,items)=>$(id).innerHTML=items.map(([n,c,dash])=>`<span><i style
 function spotOptions(k,sel){let html="",grp=null;
   REGIONS[k].spots.forEach((s,i)=>{if(s.group!==grp){if(grp)html+="</optgroup>";if(s.group)html+=`<optgroup label="${esc(s.group)}">`;grp=s.group}html+=`<option value="${i}" ${i===sel?"selected":""}>${esc(s.name)}</option>`});
   return html+(grp?"</optgroup>":"")}
+renderScale();
 function renderTabs(){$("nav").innerHTML=Object.entries(REGIONS).map(([k,R])=>{const on=k===state.region;
   return`<div class="reg${on?" on":""}"><button data-r="${k}" aria-pressed="${on}">${esc(R.name)}</button><select data-r="${k}" aria-label="${esc(R.name)} spot">${spotOptions(k,on?state.spot:defSpot(k))}</select></div>`}).join("")}
 
@@ -918,8 +966,9 @@ async function render(quiet){
   lineChart($("model-chart"),{hourTicks:true,time:S.time,series:mser,yMin:0,yMax:Math.max(30,...S.gust.filter(x=>x!=null))+2,unit:" kn",shade:inWin,label:"Hourly wind by model",
     refs:[{v:12,c:"#2a9d78"},{v:18,c:"#d9a92b"},{v:25,c:"#e0563f"}],extra:i=>`<br>Direction ${card(S.dir[i])} · spread ${r0(S.spread[i])} kn`});
 
-  renderNow(S,spot,R);renderShutdown(spot,R);
+  renderNow(S,spot,R);renderShutdown(spot,R);renderExtended(spot,R);
   $("today-text").innerHTML=todayBlurb(S,R,spot);$("today").style.borderLeftColor=windColor(S.days[0]?.cons)||"var(--sky)";
+  {const c=S.days[0]?.cons,tg=$("today-tag");if(c==null)tg.hidden=true;else{const r=rating(c);tg.hidden=false;tg.style.background=r[1];tg.style.color=r[2];tg.innerHTML=r[3]===FACE?FACE+"Too light":esc(r[3])}}
   $("week-text").innerHTML=weekBlurb(S,R)+' <span id="week-hist"></span>';
   $("days").innerHTML=S.days.slice(0,5).map(D=>{const rt=rating(D.cons);return`<div class="day">${rt?`<div class="band" style="background:${rt[1]};color:${rt[2]}">${rt[3]}</div>`:""}<div class="mute small">${dlabel(D.date)}</div>
     <b>${r0(D.cons)}</b> kn ${card(D.dir)}<div class="rng">models ${r0(D.lo)}–${r0(D.hi)} · peak ${r0(D.peak)} · gust ${r0(D.gust)}</div>${D.wave!=null?`<div class="rng" style="color:var(--ink)">Waves ${waveRange(D.wave)}${D.waveP?`, every ~${r0(D.waveP)} s`:""}</div>`:""}${R.swell==="wind"?`<div class="rng">Wind swell ${D.wsHrs?`~${r1(ft(D.ws))} ft @ ${r0(D.wsP)} s from the north`:"none from the north"} · modelled chop ${r1(ft(D.chop))} ft${D.wsHrs&&spot.swellNote&&spot.name==="South Beach"?" · landing here":""}</div>`:D.swell!=null?`<div class="rng">Swell ${r0(ft(D.swell))} ft @ ${r0(D.swellP)} s ${card(D.swellDir)} · surf ~${surfRange(D.surf)} · chop ${r1(ft(D.chop))} ft</div>`:""}
@@ -1026,6 +1075,7 @@ $("overview").onclick=e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;
 $("load-hist").onclick=loadHistory;
 $("shark-species").onchange=e=>{const c=e.target.closest("input[data-s]");if(!c)return;c.checked?sharkState.on.add(c.dataset.s):sharkState.on.delete(c.dataset.s);drawSharks()};
 $("shark-open").onclick=()=>{sharkState.opened=true;renderSharks(sharkState.spot,REGIONS[state.region])};
+$("ext").addEventListener("toggle",()=>{if($("ext").open){const R=REGIONS[state.region];renderExtended(R.spots[state.spot],R)}});
 $("shark-since").onchange=e=>{sharkState.since=+e.target.value;drawSharks()};
 $("mh-month").onchange=e=>{const c=state.mhCtx;state.mhMonth=+e.target.value;if(c)renderMonthHist(c.S,c.spot,c.R)};
 const refreshIfStale=()=>{const c=state.cache[state.region];if(!document.hidden&&c&&Date.now()-c.at>=MAXAGE&&Date.now()>=(c.retryAt||0)&&!$("main").classList.contains("busy"))render(true)};
