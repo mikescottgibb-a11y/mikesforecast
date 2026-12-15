@@ -31,6 +31,9 @@ METAR_FOR = {"Los Barriles": "MMSD"}
 METAR_DEFAULT = "MMLP"
 CONTEXT = ["KPDX", "KTTD", "K4S2", "KDLS", "KPSC", "KAST", "PHOG"]
 MAX_KM = 60
+MAX_KM_REGION = {"mu": 25}  # don't fall back to another island's airport
+# Spots whose nearest station isn't in the Weather Service's list for that point.
+STATION_OVERRIDE = {"Florence South Jetty": "K6S2", "Tokeland": "KHQM"}
 
 
 def get(url, tries=3):
@@ -76,7 +79,7 @@ def spots_from_page():
     html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     regions = [(m.start(), m.group(1)) for m in re.finditer(r"\b(wa|or|cr|lv|mu):\{", html)]
     out = []
-    for m in re.finditer(r'\{name:"([^"]+)"(?:,group:"[^"]*")?,lat:(-?[\d.]+),lon:(-?[\d.]+)', html):
+    for m in re.finditer(r'\{name:"([^"]+)"[^{}]*?lat:(-?[\d.]+),lon:(-?[\d.]+)', html):
         reg = [k for p, k in regions if p < m.start()]
         if reg:
             out.append({"region": reg[-1], "name": m.group(1), "lat": float(m.group(2)), "lon": float(m.group(3))})
@@ -113,6 +116,16 @@ def nearest_station(spot):
     key = (spot["lat"], spot["lon"])
     if key in _station_cache:
         return _station_cache[key]
+    if spot["name"] in STATION_OVERRIDE:
+        sid = STATION_OVERRIDE[spot["name"]]
+        j = get(f"https://api.weather.gov/stations/{sid}")
+        d = None
+        if j:
+            lon, lat = j["geometry"]["coordinates"][:2]
+            d = km(spot["lat"], spot["lon"], lat, lon)
+        _station_cache[key] = [(d, sid, sid)]
+        return _station_cache[key]
+    limit = MAX_KM_REGION.get(spot["region"], MAX_KM)
     st = None
     p = get(f"https://api.weather.gov/points/{spot['lat']:.4f},{spot['lon']:.4f}")
     if p:
@@ -122,7 +135,7 @@ def nearest_station(spot):
             for f in s.get("features", []):
                 lon, lat = f["geometry"]["coordinates"][:2]
                 d = km(spot["lat"], spot["lon"], lat, lon)
-                if d <= MAX_KM:
+                if d <= limit:
                     cands.append((d, f["properties"]["stationIdentifier"], f["properties"]["name"]))
             cands.sort()
             st = cands[:3]
