@@ -1,0 +1,35 @@
+name: Make email logo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: curl -sSL -o Pacifico.ttf https://github.com/google/fonts/raw/main/ofl/pacifico/Pacifico-Regular.ttf
+      - name: Render logo
+        shell: python
+        run: |
+          from PIL import Image, ImageDraw, ImageFont
+          f = ImageFont.truetype("Pacifico.ttf", 100)
+          text = "Mike's Forecast"
+          l, t, r, b = f.getbbox(text)
+          w, h = r - l + 60, b - t + 60
+          im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+          ImageDraw.Draw(im).text((30 - l, 30 - t), text, font=f, fill=(255, 255, 255, 255))
+          im = im.rotate(3, resample=Image.BICUBIC, expand=True)
+          im = im.crop(im.getbbox())
+          im.save("icons/logo-email.png")
+      - run: |
+          git config user.name "forecast-log-bot"
+          git config user.email "forecast-log-bot@users.noreply.github.com"
+          git add icons/logo-email.png
+          git diff --cached --quiet || git commit -m "Add email logo"
+          git pull --rebase
+          git push
