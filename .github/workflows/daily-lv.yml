@@ -1,0 +1,26 @@
+name: Daily Report LV
+on:
+  schedule:
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+      - run: pip install matplotlib playwright && python -m playwright install --with-deps chromium
+      - run: python -u daily_lv.py
+        timeout-minutes: 15
+      - run: |
+          git config user.name "forecast-log-bot"
+          git config user.email "forecast-log-bot@users.noreply.github.com"
+          git add daily/*.png
+          git diff --cached --quiet || git commit -m "Daily Report LV $(date -u +%F)"
+          git pull --rebase
+          git push
