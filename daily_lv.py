@@ -13,6 +13,10 @@ import matplotlib.pyplot as plt
 import matplotlib.patches
 from matplotlib import font_manager
 
+# Early beach correction: the beach sensors have been blowing ~1.5x the model average at La Ventana.
+# Provisional (from the first scored days); refined as more days come in.
+BEACH = 1.5
+
 BANDS = [(0, 10, "#8796a5", "Too light"), (10, 13, "#3d8fe6", "Foil"), (13, 20, "#25b8a6", "Getting There"),
          (20, 25, "#3cc95f", "It's On"), (25, 30, "#148a3c", "Solid"), (30, 60, "#ffd23f", "Firing")]
 BG, PANEL, LINE, INK, MUTE, SKY, WARN = "#103a63", "#0d3257", "#2b5f8f", "#f3f8fc", "#9fbad1", "#8fd3ff", "#ffd166"
@@ -32,7 +36,7 @@ def draw_chart(src, out):
     spots = d["spots"]
     fig, axes = plt.subplots(len(spots), 1, figsize=(7.2, 2.9 * len(spots)), dpi=150, facecolor=BG)
     axes = [axes] if len(spots) == 1 else axes
-    top = max([x for s in spots for x in s["gust"] + s["hi"] if x is not None] + [15])
+    top = max([x for s in spots for x in s["gust"] + s["hi"] + [c * BEACH for c in s["cons"]] if x is not None] + [15])
     ymax = max(20, min(40, int(top / 5 + 1.5) * 5))
     for ax, s in zip(axes, spots):
         h = s["hours"]
@@ -47,7 +51,8 @@ def draw_chart(src, out):
         ax.grid(axis="y", color=LINE, lw=0.6, alpha=0.6)
         ax.fill_between(h, s["lo"], s["hi"], color=SKY, alpha=0.18, lw=0, label="Model range")
         ax.plot(h, s["gust"], color=WARN, lw=1.3, ls="--", label="Gusts")
-        ax.plot(h, s["cons"], color=SKY, lw=2.8, label="Forecast", zorder=3)
+        ax.plot(h, s["cons"], color=SKY, lw=2.8, label="Model forecast", zorder=3)
+        ax.plot(h, [c * BEACH for c in s["cons"]], color="#ff5c8a", lw=2.2, ls=(0, (4, 2)), label="Beach estimate", zorder=3)
         for x, y, dr in list(zip(h, s["cons"], s["dir"]))[2:-1:2]:
             ax.annotate(f"{y:.0f} {dr}", (x, y), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=7, color=INK)
         ax.set_xlim(h[0], h[-1])
@@ -61,7 +66,7 @@ def draw_chart(src, out):
         for sp in ("left", "bottom"):
             ax.spines[sp].set_color(LINE)
         ax.set_title(s["name"], loc="left", fontsize=10, color=INK, fontweight="bold")
-        leg = ax.legend(loc="upper left", fontsize=7.5, frameon=False, ncol=3)
+        leg = ax.legend(loc="upper left", fontsize=7.5, frameon=False, ncol=4)
         for t in leg.get_texts():
             t.set_color(INK)
     fig.suptitle(f"Mike's Forecast  ·  Today at La Ventana  ·  {d['date']}", x=0.01, ha="left", fontsize=12, color=INK, fontweight="bold")
@@ -167,15 +172,16 @@ def main(raw_path, y_path, outdir, f_path=None):
     cards = ""
     for name, rows in raw.items():
         s = day_summary([x for x in rows if x["t"].startswith(today)])
-        bg, fg, rname = rating(s["avg"])
+        est = s["avg"] * BEACH
+        bg, fg, rname = rating(est)
         conf = "models agree" if s["spread"] < 4 else "models disagree a bit" if s["spread"] < 7 else "models disagree"
         cards += f'''<td width="50%" valign="top" style="padding:4px">
 <div style="background-color:{CARD};background-image:linear-gradient({CARD},{CARD});border:1px solid {LINE};border-radius:10px;overflow:hidden">
 <div style="background-color:{bg};background-image:linear-gradient({bg},{bg});color:{fg};font-weight:700;font-size:12.5px;padding:4px 10px">{rname}</div>
 <div style="padding:6px 10px 8px;color:{INK}">
 <div style="color:{MUTE};font-size:11.5px">{name}</div>
-<div style="font-size:20px;font-weight:400;line-height:1.15">{s["avg"]:.0f} <span style="font-size:12.5px">kn {s["dir"]}</span></div>
-<div style="color:{MUTE};font-size:11.5px;margin-top:2px">Best {hl(s["best_from"])}–{hl(s["best_to"])} at ~{s["best"]:.0f} kn · peak {s["peak"]:.0f} · gusts to {s["gust"]:.0f}</div>
+<div style="font-size:20px;font-weight:400;line-height:1.15">~{est:.0f} <span style="font-size:12.5px">kn {s["dir"]} beach est.</span></div>
+<div style="color:{MUTE};font-size:11.5px;margin-top:2px">Model {s["avg"]:.0f} kn · best {hl(s["best_from"])}–{hl(s["best_to"])} (~{s["best"] * BEACH:.0f} beach est.) · model gusts to {s["gust"]:.0f}</div>
 <div style="color:{MUTE};font-size:11px;margin-top:2px">{conf}</div>
 </div></div></td>'''
 
@@ -187,7 +193,7 @@ def main(raw_path, y_path, outdir, f_path=None):
         for name, rows in raw.items():
             s = day_summary([x for x in rows if x["t"].startswith(d)])
             spreads.append(s["spread"])
-            cells += f'<div style="margin:6px 0">{pill(s["avg"])} <span style="color:{INK};font-size:14px">&nbsp;{name}: <b>{s["avg"]:.0f} kn {s["dir"]}</b></span><span style="color:{MUTE};font-size:12px"> · best {hl(s["best_from"])}–{hl(s["best_to"])} ~{s["best"]:.0f}</span></div>'
+            cells += f'<div style="margin:6px 0">{pill(s["avg"] * BEACH)} <span style="color:{INK};font-size:14px">&nbsp;{name}: <b>~{s["avg"] * BEACH:.0f} kn {s["dir"]}</b> beach est.</span><span style="color:{MUTE};font-size:12px"> · model {s["avg"]:.0f} · best {hl(s["best_from"])}–{hl(s["best_to"])}</span></div>'
         why = factors_text(fac.get(d), fac.get(days[i - 1]), max(spreads))
         why_html = f'<div style="color:{MUTE};font-size:12px;margin-top:4px;line-height:1.4">{why}</div>' if why else ""
         nxt += f'<div style="background-color:{CARD};background-image:linear-gradient({CARD},{CARD});border:1px solid {LINE};border-radius:12px;padding:10px 14px;margin:8px 6px"><div style="color:{SKY};font-weight:700;font-size:14px">{dlabel(d)}</div>{cells}{why_html}</div>'
@@ -209,7 +215,7 @@ def main(raw_path, y_path, outdir, f_path=None):
 <div style="color:{MUTE};font-size:13px;margin:0 6px 14px">La Ventana morning update · {dlabel(today)}</div>
 <h2 style="font-size:20px;margin:6px 6px 4px;color:{INK}">Today At A Glance</h2>
 <div style="color:{MUTE};font-size:12px;margin:0 6px 6px">Session average 11 am–5 pm.</div>
-<div style="color:#ffd166;font-size:12px;margin:0 6px 8px">⚠ Model numbers: the beach usually blows stronger, so treat these as a floor until our beach correction is in.</div>
+<div style="color:#ffd166;font-size:12px;margin:0 6px 8px">⚠ Ratings use an early beach estimate (model × 1.5, from our first checks against the beach). Model numbers shown too; this gets tighter as data comes in.</div>
 <table width="100%" cellspacing="0" cellpadding="0"><tr>{cards}</tr></table>
 <div style="margin:10px 6px"><img src="cid:att0" width="100%" style="max-width:640px;border-radius:12px;display:block" alt="Today's expected wind"></div>
 <h2 style="font-size:20px;margin:16px 6px 4px;color:{INK}">Next 3 Days</h2>
